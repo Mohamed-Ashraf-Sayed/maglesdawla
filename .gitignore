@@ -1,0 +1,66 @@
+# ===== Dependencies =====
+**/node_modules/
+mobile/.dart_tool/
+mobile/.pub-cache/
+mobile/.pub/
+
+# ===== Build outputs =====
+mobile/build/
+**/*.apk
+**/*.aab
+**/*.ipa
+
+# ===== Flutter / Dart generated =====
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/.metadata
+mobile/coverage/
+mobile/ios/Pods/
+mobile/ios/.symlinks/
+mobile/ios/Flutter/Flutter.framework
+mobile/ios/Flutter/Flutter.podspec
+mobile/ios/Flutter/App.framework
+mobile/ios/Flutter/flutter_assets/
+mobile/ios/Flutter/flutter_export_environment.sh
+mobile/ios/Flutter/Generated.xcconfig
+mobile/ios/Runner/GeneratedPluginRegistrant.*
+mobile/ios/Runner.xcworkspace/xcuserdata/
+mobile/ios/Runner.xcodeproj/xcuserdata/
+mobile/ios/Runner.xcodeproj/project.xcworkspace/xcuserdata/
+mobile/android/.gradle/
+mobile/android/captures/
+mobile/android/gradlew
+mobile/android/gradlew.bat
+mobile/android/local.properties
+mobile/android/**/GeneratedPluginRegistrant.java
+mobile/macos/Pods/
+mobile/macos/Flutter/ephemeral/
+
+# ===== Backend runtime =====
+backend/uploads/
+backend/dist/
+
+# ===== Secrets (NEVER commit) =====
+**/.env
+.env*
+!**/.env.example
+mobile/android/key.properties
+mobile/android/**/*.jks
+mobile/android/**/*.keystore
+mobile/android/app/google-services.json
+mobile/ios/Runner/GoogleService-Info.plist
+
+# ===== Infra runtime data =====
+backups/
+certbot/conf/
+certbot/www/
+
+# ===== IDE / OS =====
+.idea/
+*.iml
+.DS_Store
+.claude/scheduled_tasks.lock
+
+# ===== Logs =====
+*.log
+*.lock.bak

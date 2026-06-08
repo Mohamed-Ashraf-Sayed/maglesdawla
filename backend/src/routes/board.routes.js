@@ -1,0 +1,28 @@
+const express = require('express');
+const ctrl = require('../controllers/board.controller');
+const { authenticate, requireApproved, requireRole } = require('../middleware/auth');
+const { validateUuidParam } = require('../middleware/validate');
+const upload = require('../middleware/upload');
+
+const router = express.Router();
+
+router.use(authenticate, requireApproved);
+
+router.get('/', ctrl.list);
+
+router.post('/', requireRole('ADMIN', 'SUPER_ADMIN'), ctrl.create);
+router.patch('/:id', requireRole('ADMIN', 'SUPER_ADMIN'), validateUuidParam, ctrl.update);
+router.delete('/:id', requireRole('ADMIN', 'SUPER_ADMIN'), validateUuidParam, ctrl.remove);
+
+router.post(
+  '/upload-photo',
+  requireRole('ADMIN', 'SUPER_ADMIN'),
+  upload.single('image'),
+  upload.verifyImageMagicBytes,
+  (req, res) => {
+    if (!req.file) return res.status(400).json({ error: 'no_file' });
+    res.json({ url: `/api/files/${req.file.filename}` });
+  }
+);
+
+module.exports = router;
