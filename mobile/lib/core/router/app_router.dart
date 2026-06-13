@@ -27,6 +27,9 @@ import '../../features/events/screens/event_create_screen.dart';
 import '../../features/events/screens/events_screen.dart';
 import '../../features/events/screens/event_detail_screen.dart';
 import '../../features/employees/screens/employees_screen.dart';
+import '../../features/chat/screens/chat_groups_screen.dart';
+import '../../features/chat/screens/chat_screen.dart';
+import '../../features/chat/screens/group_create_screen.dart';
 import '../../features/onboarding/screens/onboarding_screen.dart';
 import '../../features/profile/screens/delete_account_screen.dart';
 import '../../features/profile/screens/legal_screen.dart';
@@ -110,11 +113,13 @@ GoRouter createRouter(WidgetRef ref) {
         '/events',
         '/contracts',
         '/profile',
+        '/chats',
       };
       const editorAllowedPrefixes = [
         '/events/',
         '/contracts/',
         '/profile/',
+        '/chats/',
       ];
       if (loggedIn &&
           approved &&
@@ -177,6 +182,9 @@ GoRouter createRouter(WidgetRef ref) {
           StatefulShellBranch(routes: [
             GoRoute(path: '/profile', builder: (_, __) => const ProfileScreen()),
           ]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/chats', builder: (_, __) => const ChatGroupsScreen()),
+          ]),
         ],
       ),
 
@@ -185,6 +193,19 @@ GoRouter createRouter(WidgetRef ref) {
         parentNavigatorKey: _rootNavigatorKey,
         path: '/member/:id',
         builder: (ctx, st) => MemberDetailScreen(memberId: st.pathParameters['id']!),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: '/chats/new',
+        builder: (_, __) => const GroupCreateScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: '/chats/:id',
+        builder: (ctx, st) => ChatScreen(
+          groupId: st.pathParameters['id']!,
+          groupName: (st.extra as String?) ?? 'المحادثة',
+        ),
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,

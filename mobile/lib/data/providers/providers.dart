@@ -9,6 +9,8 @@ import '../repositories/suggestions_repository.dart';
 import '../repositories/admin_repository.dart';
 import '../repositories/board_repository.dart';
 import '../repositories/employees_repository.dart';
+import '../repositories/chat_repository.dart';
+import '../services/chat_socket.dart';
 
 final tokenStorageProvider = Provider<TokenStorage>((ref) => TokenStorage());
 
@@ -54,6 +56,17 @@ final employeesRepositoryProvider = Provider<EmployeesRepository>(
   (ref) => EmployeesRepository(ref.watch(dioClientProvider)),
 );
 
+final chatRepositoryProvider = Provider<ChatRepository>(
+  (ref) => ChatRepository(ref.watch(dioClientProvider)),
+);
+
+/// Single shared Socket.io connection for real-time chat.
+final chatSocketProvider = Provider<ChatSocket>((ref) {
+  final socket = ChatSocket(ref.watch(tokenStorageProvider));
+  ref.onDispose(socket.dispose);
+  return socket;
+});
+
 /// Polls for unread notifications count every 30 seconds.
 final unreadCountProvider = StreamProvider.autoDispose<UnreadCounts>((ref) async* {
   final repo = ref.watch(notificationsRepositoryProvider);
@@ -73,5 +86,30 @@ final resetRequestsCountProvider = FutureProvider.autoDispose<int>((ref) async {
     return await ref.read(adminRepositoryProvider).resetRequestsCount();
   } catch (_) {
     return 0;
+  }
+});
+
+/// Lightweight chat summary: unread total + whether the user is in any group.
+/// Polled every 8s so the chat tab shows/hides and the badge updates live while
+/// the app is open (e.g. when an admin adds the user to a group) — no restart.
+class ChatSummary {
+  final int unread;
+  final bool hasGroups;
+  const ChatSummary({this.unread = 0, this.hasGroups = false});
+}
+
+final chatSummaryProvider = StreamProvider.autoDispose<ChatSummary>((ref) async* {
+  final repo = ref.watch(chatRepositoryProvider);
+  while (true) {
+    try {
+      final groups = await repo.listGroups();
+      yield ChatSummary(
+        unread: groups.fold<int>(0, (sum, g) => sum + g.unreadCount),
+        hasGroups: groups.isNotEmpty,
+      );
+    } catch (_) {
+      yield const ChatSummary();
+    }
+    await Future.delayed(const Duration(seconds: 8));
   }
 });

@@ -260,7 +260,7 @@ class AuthController extends StateNotifier<AuthState> {
         case DioExceptionType.connectionTimeout:
         case DioExceptionType.sendTimeout:
         case DioExceptionType.receiveTimeout:
-          return 'الاتصال بطيء. تأكد من الإنترنت وحاول تاني';
+          return 'الاتصال بطيء. تأكد من الإنترنت وحاول مرة أخرى';
         case DioExceptionType.connectionError:
           return 'تعذر الاتصال بالخادم. راجع الإنترنت';
         case DioExceptionType.badCertificate:
@@ -297,7 +297,7 @@ class AuthController extends StateNotifier<AuthState> {
         case 'suspended':
           return 'الحساب معلق. تواصل مع إدارة النادي';
         case 'too_many_attempts':
-          return 'محاولات كتيرة. استنى شوية وحاول تاني';
+          return 'محاولات كثيرة. انتظر قليلًا وحاول مرة أخرى';
         case 'invalid_password':
           return 'كلمة المرور غير صحيحة';
         case 'invalid_code':
@@ -317,7 +317,7 @@ class AuthController extends StateNotifier<AuthState> {
       if (status == 404) return 'البيانات غير موجودة';
       if (status == 409) return 'البيانات موجودة بالفعل';
       if (status == 413) return 'حجم الملف كبير جدًا';
-      if (status == 429) return 'محاولات كتيرة. استنى شوية وحاول تاني';
+      if (status == 429) return 'محاولات كثيرة. انتظر قليلًا وحاول مرة أخرى';
       if (status != null && status >= 500) {
         return 'مشكلة في الخادم. حاول بعد دقيقة';
       }
@@ -335,10 +335,10 @@ class AuthController extends StateNotifier<AuthState> {
 
     // Specific server message codes → friendly Arabic (highest priority).
     const msgLabels = <String, String>{
-      'password_min_8': 'كلمة المرور لازم 8 حروف على الأقل',
-      'password_needs_letter': 'كلمة المرور لازم تحتوي على حرف',
-      'password_needs_number': 'كلمة المرور لازم تحتوي على رقم',
-      'full_name_must_be_4_words': 'الاسم لازم يكون رباعي (4 أسماء على الأقل)',
+      'password_min_8': 'كلمة المرور يجب أن تتكون من 8 أحرف على الأقل',
+      'password_needs_letter': 'كلمة المرور يجب أن تحتوي على حرف',
+      'password_needs_number': 'كلمة المرور يجب أن تحتوي على رقم',
+      'full_name_must_be_4_words': 'الاسم يجب أن يكون رباعيًا (4 أسماء على الأقل)',
       'invalid_id': 'معرف غير صحيح',
     };
 
@@ -346,16 +346,16 @@ class AuthController extends StateNotifier<AuthState> {
     // (e.g. express-validator's default "Invalid value") so the user always
     // gets a clear Arabic explanation of what to fix.
     const fieldRequirement = <String, String>{
-      'nationalId': 'الرقم القومي لازم يكون 14 رقم',
-      'password': 'كلمة المرور لازم 8 حروف على الأقل وتحتوي على حرف ورقم',
-      'fullNameAr': 'الاسم لازم يكون رباعي (4 أسماء على الأقل)',
+      'nationalId': 'الرقم القومي يجب أن يتكون من 14 رقمًا',
+      'password': 'كلمة المرور يجب أن تتكون من 8 أحرف على الأقل وتحتوي على حرف ورقم',
+      'fullNameAr': 'الاسم يجب أن يكون رباعيًا (4 أسماء على الأقل)',
       'fullNameEn': 'تأكد من اسم الشهرة',
       'judicialRank': 'الدرجة الوظيفية مطلوبة',
       'workPlace': 'جهة العمل مطلوبة',
-      'accountingUnit': 'الوحدة الحسابية مطلوبة',
+      'accountingUnit': 'تأكد من جهة الانتداب',
       'mobile': 'رقم الهاتف غير صحيح',
       'secondaryMobile': 'رقم الهاتف الإضافي غير صحيح',
-      'homePhone': 'رقم تليفون المنزل غير صحيح',
+      'homePhone': 'رقم هاتف المنزل غير صحيح',
       'whatsapp': 'رقم الواتساب غير صحيح',
       'address': 'محل الإقامة مطلوب',
       'correspondenceAddress': 'عنوان المراسلات غير صحيح',

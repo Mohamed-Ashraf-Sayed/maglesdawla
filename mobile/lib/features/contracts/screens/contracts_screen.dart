@@ -23,6 +23,7 @@ class ContractsScreen extends ConsumerWidget {
     final isAdmin = ref.watch(authControllerProvider).user?.canManageContent == true;
 
     return Scaffold(
+      backgroundColor: AppColors.surface,
       appBar: AppBar(
         title: const Text('التعاقدات'),
         actions: [
@@ -35,22 +36,11 @@ class ContractsScreen extends ConsumerWidget {
         ],
       ),
       body: async.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.cloud_off, size: 64, color: AppColors.textSecondary),
-              const SizedBox(height: 12),
-              const Text('تعذر تحميل التعاقدات'),
-              const SizedBox(height: 12),
-              OutlinedButton.icon(
-                icon: const Icon(Icons.refresh),
-                label: const Text('إعادة المحاولة'),
-                onPressed: () => ref.refresh(contractsListProvider),
-              ),
-            ],
-          ),
+        loading: () => const Center(
+          child: CircularProgressIndicator(color: AppColors.primary),
+        ),
+        error: (e, _) => _ErrorView(
+          onRetry: () => ref.invalidate(contractsListProvider),
         ),
         data: (items) {
           if (items.isEmpty) return _emptyState(context, ref, isAdmin);
@@ -65,55 +55,19 @@ class ContractsScreen extends ConsumerWidget {
           }
 
           return RefreshIndicator(
+            color: AppColors.primary,
             onRefresh: () async => ref.refresh(contractsListProvider),
             child: ListView(
-              padding: const EdgeInsets.all(12),
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 32),
               children: [
-                _StatsHeader(total: items.length, categories: grouped.length),
-                const SizedBox(height: 16),
                 for (final entry in grouped.entries) ...[
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 4,
-                          height: 16,
-                          decoration: BoxDecoration(
-                            color: AppColors.accent,
-                            borderRadius: BorderRadius.circular(2),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          entry.key,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w900,
-                            fontSize: 14,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 6, vertical: 1),
-                          decoration: BoxDecoration(
-                            color: AppColors.primary.withValues(alpha: 0.08),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            '${entry.value.length}',
-                            style: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.primary,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                  _CategoryHeader(
+                    title: entry.key,
+                    count: entry.value.length,
                   ),
                   ...entry.value.map((c) => Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
+                        padding: const EdgeInsetsDirectional.only(bottom: 10),
                         child: _ContractCard(
                           contract: c,
                           isAdmin: isAdmin,
@@ -125,7 +79,7 @@ class ContractsScreen extends ConsumerWidget {
                           },
                         ),
                       )),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 14),
                 ],
               ],
             ),
@@ -148,6 +102,7 @@ class ContractsScreen extends ConsumerWidget {
 
   Widget _emptyState(BuildContext context, WidgetRef ref, bool isAdmin) {
     return RefreshIndicator(
+      color: AppColors.primary,
       onRefresh: () async => ref.refresh(contractsListProvider),
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -168,25 +123,29 @@ class ContractsScreen extends ConsumerWidget {
                       ),
                       child: const Icon(
                         Icons.folder_outlined,
-                        size: 56,
+                        size: 52,
                         color: AppColors.primary,
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 18),
                     const Text(
-                      'مفيش تعاقدات حاليًا',
+                      'لا توجد تعاقدات حاليًا',
                       style: TextStyle(
                         fontSize: 16,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       isAdmin
-                          ? 'اضغط زرار + لرفع تعاقد جديد'
-                          : 'هتظهر هنا التعاقدات لما الإدارة ترفعها',
+                          ? 'اضغط زر + لرفع تعاقد جديد'
+                          : 'ستظهر هنا التعاقدات عند رفعها من الإدارة',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: AppColors.textSecondary),
+                      style: const TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 13,
+                      ),
                     ),
                   ],
                 ),
@@ -204,7 +163,7 @@ class ContractsScreen extends ConsumerWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('حذف التعاقد'),
-        content: Text('متأكد من حذف "${c.title}"؟'),
+        content: Text('هل أنت متأكد من حذف "${c.title}"؟'),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
@@ -228,68 +187,34 @@ class ContractsScreen extends ConsumerWidget {
   }
 }
 
-// --- Header summary ---
+// --- Category section header: quiet label + plain count ---
 
-class _StatsHeader extends StatelessWidget {
-  final int total;
-  final int categories;
-  const _StatsHeader({required this.total, required this.categories});
+class _CategoryHeader extends StatelessWidget {
+  final String title;
+  final int count;
+  const _CategoryHeader({required this.title, required this.count});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topRight,
-          end: Alignment.bottomLeft,
-          colors: [AppColors.primary, AppColors.primaryDark],
-        ),
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.25),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(4, 0, 4, 8),
       child: Row(
         children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.18),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const Icon(
-              Icons.folder_open_outlined,
-              color: Colors.white,
-              size: 24,
+          Text(
+            title,
+            style: const TextStyle(
+              fontWeight: FontWeight.w800,
+              fontSize: 13.5,
+              color: AppColors.textSecondary,
             ),
           ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '$total تعاقد',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'مقسّمة على $categories ${categories == 1 ? "فئة" : "فئات"}',
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.85),
-                    fontSize: 12,
-                  ),
-                ),
-              ],
+          const SizedBox(width: 6),
+          Text(
+            '· $count',
+            style: const TextStyle(
+              fontWeight: FontWeight.w600,
+              fontSize: 12.5,
+              color: AppColors.textSecondary,
             ),
           ),
         ],
@@ -298,7 +223,7 @@ class _StatsHeader extends StatelessWidget {
   }
 }
 
-// --- Contract Card ---
+// --- Contract card: clean white row, flat tinted PDF icon ---
 
 class _ContractCard extends StatelessWidget {
   final Contract contract;
@@ -324,138 +249,161 @@ class _ContractCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: InkWell(
-        onTap: onOpen,
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // PDF icon block
-              Container(
-                width: 52,
-                height: 60,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topRight,
-                    end: Alignment.bottomLeft,
-                    colors: [
-                      AppColors.primary.withValues(alpha: 0.12),
-                      AppColors.primary.withValues(alpha: 0.04),
-                    ],
+        border: Border.all(color: AppColors.border.withValues(alpha: 0.7)),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF2A4640).withValues(alpha: 0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onOpen,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(14, 14, 14, 14),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Flat tinted PDF icon
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: AppColors.primary.withValues(alpha: 0.2),
-                  ),
-                ),
-                child: const Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.picture_as_pdf_outlined,
-                      color: AppColors.primary,
-                      size: 22,
-                    ),
-                    SizedBox(height: 2),
-                    Text(
-                      'PDF',
-                      style: TextStyle(
-                        fontSize: 9,
-                        fontWeight: FontWeight.w900,
-                        color: AppColors.primary,
-                        letterSpacing: 0.5,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      contract.title,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 14,
-                        height: 1.4,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    if (contract.description != null &&
-                        contract.description!.isNotEmpty) ...[
-                      const SizedBox(height: 6),
-                      Text(
-                        contract.description!,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 12,
-                          height: 1.5,
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        const Icon(Icons.access_time,
-                            size: 11, color: AppColors.textSecondary),
-                        const SizedBox(width: 3),
-                        Text(
-                          DateFormat('dd MMM yyyy', 'ar').format(contract.createdAt),
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                        if (contract.fileSize != null) ...[
-                          const SizedBox(width: 12),
-                          const Icon(Icons.attach_file,
-                              size: 11, color: AppColors.textSecondary),
-                          const SizedBox(width: 2),
-                          Text(
-                            _formatSize(contract.fileSize),
-                            style: const TextStyle(
-                              fontSize: 11,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              // Trailing action
-              if (isAdmin)
-                PopupMenuButton<String>(
-                  icon: const Icon(Icons.more_vert, size: 20),
-                  onSelected: (v) {
-                    if (v == 'edit') onEdit?.call();
-                    if (v == 'delete') onDelete();
-                  },
-                  itemBuilder: (_) => const [
-                    PopupMenuItem(value: 'edit', child: Row(children: [Icon(Icons.edit_outlined, size: 18), SizedBox(width: 8), Text('تعديل')])),
-                    PopupMenuItem(value: 'delete', child: Row(children: [Icon(Icons.delete_outline, size: 18, color: Colors.red), SizedBox(width: 8), Text('حذف', style: TextStyle(color: Colors.red))])),
-                  ],
-                )
-              else
-                const Padding(
-                  padding: EdgeInsets.only(right: 4, top: 18),
-                  child: Icon(
-                    Icons.chevron_left,
+                  child: const Icon(
+                    Icons.picture_as_pdf_outlined,
                     color: AppColors.primary,
                     size: 22,
                   ),
                 ),
-            ],
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        contract.title,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 14,
+                          height: 1.4,
+                          color: AppColors.textPrimary,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      if (contract.description != null &&
+                          contract.description!.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          contract.description!,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 12,
+                            height: 1.5,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 8),
+                      Text(
+                        [
+                          DateFormat('dd MMM yyyy', 'ar')
+                              .format(contract.createdAt),
+                          if (contract.fileSize != null)
+                            _formatSize(contract.fileSize),
+                        ].join('  ·  '),
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                // Trailing action
+                if (isAdmin)
+                  PopupMenuButton<String>(
+                    icon: const Icon(Icons.more_vert,
+                        size: 20, color: AppColors.textSecondary),
+                    onSelected: (v) {
+                      if (v == 'edit') onEdit?.call();
+                      if (v == 'delete') onDelete();
+                    },
+                    itemBuilder: (_) => const [
+                      PopupMenuItem(value: 'edit', child: Row(children: [Icon(Icons.edit_outlined, size: 18), SizedBox(width: 8), Text('تعديل')])),
+                      PopupMenuItem(value: 'delete', child: Row(children: [Icon(Icons.delete_outline, size: 18, color: Colors.red), SizedBox(width: 8), Text('حذف', style: TextStyle(color: Colors.red))])),
+                    ],
+                  )
+                else
+                  const Padding(
+                    padding: EdgeInsetsDirectional.only(end: 2, top: 12),
+                    child: Icon(
+                      Icons.chevron_left,
+                      color: AppColors.textSecondary,
+                      size: 22,
+                    ),
+                  ),
+              ],
+            ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+// --- Error state ---
+
+class _ErrorView extends StatelessWidget {
+  final VoidCallback onRetry;
+  const _ErrorView({required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.cloud_off, size: 52, color: AppColors.textSecondary),
+            const SizedBox(height: 14),
+            const Text(
+              'تعذر تحميل التعاقدات',
+              style: TextStyle(
+                fontSize: 15.5,
+                fontWeight: FontWeight.w800,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'تحقّق من اتصالك ثم أعد المحاولة',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 13,
+              ),
+            ),
+            const SizedBox(height: 18),
+            OutlinedButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh),
+              label: const Text('إعادة المحاولة'),
+            ),
+          ],
         ),
       ),
     );

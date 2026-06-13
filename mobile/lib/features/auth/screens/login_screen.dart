@@ -115,7 +115,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (ok) {
       context.go('/');
     } else {
-      AppSnackbar.error(context, 'تعذر الدخول بالبصمة، جرّب الباسورد');
+      AppSnackbar.error(context, 'تعذر الدخول بالبصمة، استخدم كلمة المرور');
     }
   }
 
@@ -169,7 +169,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     if (v == null || v.trim().isEmpty) return 'الحقل مطلوب';
                     final normalized = toEnglishDigits(v.trim());
                     if (!RegExp(r'^\d{14}$').hasMatch(normalized)) {
-                      return 'الرقم القومي لازم يكون 14 رقم';
+                      return 'الرقم القومي يجب أن يتكون من 14 رقمًا';
                     }
                     return null;
                   },
@@ -186,7 +186,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       onPressed: () => setState(() => _obscure = !_obscure),
                     ),
                   ),
-                  validator: (v) => (v == null || v.length < 6) ? 'الباسورد قصير' : null,
+                  validator: (v) => (v == null || v.length < 6) ? 'كلمة المرور قصيرة' : null,
                 ),
                 if (state.error != null) ...[
                   const SizedBox(height: 12),
@@ -297,7 +297,7 @@ class _BiometricOfferDialog extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             const Text(
-              'فعّل البصمة ومش هتحتاج تكتب الرقم القومي وكلمة المرور تاني',
+              'فعّل البصمة ولن تحتاج إلى كتابة الرقم القومي وكلمة المرور مرة أخرى',
               style: TextStyle(
                 fontSize: 13,
                 color: AppColors.textSecondary,
@@ -321,7 +321,7 @@ class _BiometricOfferDialog extends StatelessWidget {
             TextButton(
               onPressed: () => Navigator.pop(context, false),
               child: const Text(
-                'مش دلوقتي',
+                'ليس الآن',
                 style: TextStyle(color: AppColors.textSecondary),
               ),
             ),

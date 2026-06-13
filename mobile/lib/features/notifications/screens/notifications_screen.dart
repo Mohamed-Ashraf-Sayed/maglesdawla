@@ -93,7 +93,7 @@ class NotificationsScreen extends ConsumerWidget {
                           Icon(Icons.notifications_none,
                               size: 64, color: AppColors.textSecondary),
                           SizedBox(height: 12),
-                          Text('مفيش إشعارات',
+                          Text('لا توجد إشعارات',
                               style: TextStyle(color: AppColors.textSecondary)),
                           SizedBox(height: 4),
                           Text('اسحب لأسفل للتحديث',

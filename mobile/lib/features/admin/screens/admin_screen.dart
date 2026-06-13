@@ -184,12 +184,12 @@ class _AdminHeader extends StatelessWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               const Icon(Icons.notifications_active,
-                                  size: 13, color: Color(0xFFE8CF8F)),
+                                  size: 13, color: AppColors.primary),
                               const SizedBox(width: 5),
                               Text(
                                 '$pendingCount ${pendingCount == 1 ? "طلب" : "طلبات"} في الانتظار',
                                 style: const TextStyle(
-                                  color: Color(0xFFE8CF8F),
+                                  color: AppColors.primary,
                                   fontSize: 12,
                                   fontWeight: FontWeight.w800,
                                 ),
@@ -484,7 +484,7 @@ class _PendingList extends StatelessWidget {
                 const SizedBox(width: 12),
                 const Expanded(
                   child: Text(
-                    'مفيش طلبات معلقة',
+                    'لا توجد طلبات معلقة',
                     style: TextStyle(
                       fontWeight: FontWeight.w800,
                       color: AppColors.textPrimary,
@@ -852,9 +852,9 @@ class _IdImagesRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cards = <(String, String)>[
-      if (request.idFrontUrl != null) ('وش البطاقة', request.idFrontUrl!),
-      if (request.idBackUrl != null) ('ضهر البطاقة', request.idBackUrl!),
-      if (request.membershipCardUrl != null) ('الكارنيه', request.membershipCardUrl!),
+      if (request.idFrontUrl != null) ('وجه البطاقة', request.idFrontUrl!),
+      if (request.idBackUrl != null) ('ظهر البطاقة', request.idBackUrl!),
+      if (request.membershipCardUrl != null) ('بطاقة العضوية', request.membershipCardUrl!),
     ];
     if (cards.isEmpty) return const SizedBox.shrink();
     return Row(

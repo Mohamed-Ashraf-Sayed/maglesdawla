@@ -155,7 +155,7 @@ class SuggestionsScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 16),
                     const Text(
-                      'مفيش اقتراحات أو شكاوى',
+                      'لا توجد اقتراحات أو شكاوى',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w900,
@@ -164,7 +164,7 @@ class SuggestionsScreen extends ConsumerWidget {
                     const SizedBox(height: 6),
                     Text(
                       isAdmin
-                          ? 'لما يبعت أعضاء اقتراحات هتظهر هنا'
+                          ? 'عندما يرسل الأعضاء اقتراحات ستظهر هنا'
                           : 'اضغط زر + لإرسال اقتراح أو شكوى',
                       style: const TextStyle(color: AppColors.textSecondary),
                       textAlign: TextAlign.center,

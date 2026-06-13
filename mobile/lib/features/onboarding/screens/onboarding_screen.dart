@@ -481,8 +481,8 @@ class _IconCard extends StatelessWidget {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  Color(0xFFE0BB6A),
-                  Color(0xFFB8893B),
+                  AppColors.primary,
+                  AppColors.primaryDark,
                 ],
               ),
               borderRadius: BorderRadius.circular(34),

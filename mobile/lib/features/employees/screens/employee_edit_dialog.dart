@@ -22,6 +22,7 @@ class _EmployeeEditDialogState extends ConsumerState<EmployeeEditDialog> {
   late final TextEditingController _position;
   late final TextEditingController _department;
   late final TextEditingController _phone;
+  late final TextEditingController _workHours;
   late final TextEditingController _order;
   File? _pickedPhoto;
   String? _existingPhotoUrl;
@@ -37,6 +38,7 @@ class _EmployeeEditDialogState extends ConsumerState<EmployeeEditDialog> {
     _position = TextEditingController(text: e?.position ?? '');
     _department = TextEditingController(text: e?.department ?? '');
     _phone = TextEditingController(text: e?.phone ?? '');
+    _workHours = TextEditingController(text: e?.workHours ?? '');
     _order = TextEditingController(text: e?.order.toString() ?? '0');
     _existingPhotoUrl = e?.photoUrl;
   }
@@ -47,6 +49,7 @@ class _EmployeeEditDialogState extends ConsumerState<EmployeeEditDialog> {
     _position.dispose();
     _department.dispose();
     _phone.dispose();
+    _workHours.dispose();
     _order.dispose();
     super.dispose();
   }
@@ -79,6 +82,7 @@ class _EmployeeEditDialogState extends ConsumerState<EmployeeEditDialog> {
           position: _position.text.trim(),
           department: _department.text.trim(),
           phone: _phone.text.trim(),
+          workHours: _workHours.text.trim(),
           photoUrl: photoUrl,
           order: order,
         );
@@ -90,6 +94,8 @@ class _EmployeeEditDialogState extends ConsumerState<EmployeeEditDialog> {
               ? null
               : _department.text.trim(),
           phone: _phone.text.trim().isEmpty ? null : _phone.text.trim(),
+          workHours:
+              _workHours.text.trim().isEmpty ? null : _workHours.text.trim(),
           photoUrl: photoUrl,
           order: order,
         );
@@ -177,6 +183,14 @@ class _EmployeeEditDialogState extends ConsumerState<EmployeeEditDialog> {
                   keyboardType: TextInputType.phone,
                   decoration: const InputDecoration(
                       labelText: 'رقم التليفون (اختياري)'),
+                ),
+                const SizedBox(height: 8),
+                TextFormField(
+                  controller: _workHours,
+                  decoration: const InputDecoration(
+                    labelText: 'ساعات العمل (اختياري)',
+                    hintText: 'مثال: الأحد - الخميس، 9 ص - 3 م',
+                  ),
                 ),
                 const SizedBox(height: 8),
                 TextFormField(

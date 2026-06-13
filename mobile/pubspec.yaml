@@ -1,7 +1,7 @@
 name: maglesdawla
 description: تطبيق دليل أعضاء نادي قضاة مجلس الدولة
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.0+2
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
@@ -50,11 +50,20 @@ dependencies:
   # Notifications
   onesignal_flutter: ^5.2.5
 
+  # Realtime chat
+  socket_io_client: ^2.0.3+1
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^3.0.1
   flutter_launcher_icons: ^0.13.1
+
+dependency_overrides:
+  # 2.6.x switched to package:objective_c (Dart native assets) which fails to
+  # embed its framework in this project's build — pin the classic CocoaPods
+  # implementation until the toolchain supports it.
+  path_provider_foundation: 2.4.1
 
 flutter:
   uses-material-design: true

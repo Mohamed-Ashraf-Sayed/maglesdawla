@@ -138,14 +138,14 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
       'fullNameEn': 'اسم الشهرة',
       'judicialRank': 'الدرجة الوظيفية',
       'workPlace': 'جهة العمل',
-      'accountingUnit': 'الوحدة الحسابية',
+      'accountingUnit': 'جهة الانتداب',
       'currentCourt': 'المحكمة الحالية',
       'currentPosition': 'المنصب الحالي',
       'mobile': 'رقم الهاتف',
       'secondaryMobile': 'رقم هاتف آخر',
       'whatsapp': 'رقم واتساب',
-      'homePhone': 'تليفون المنزل',
-      'emailSecondary': 'إيميل بديل',
+      'homePhone': 'هاتف المنزل',
+      'emailSecondary': 'بريد إلكتروني بديل',
       'governorate': 'المحافظة',
       'address': 'محل الإقامة',
       'correspondenceAddress': 'عنوان المراسلات',
@@ -156,7 +156,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
   String? _hint(String key) {
     return const {
       'fullNameAr': 'مثال: أحمد محمد علي حسن',
-      'fullNameEn': 'الاسم اللي بيعرفك بيه الزملاء',
+      'fullNameEn': 'الاسم الذي يعرفك به الزملاء',
     }[key];
   }
 
@@ -166,14 +166,13 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
         if (v == null || v.trim().isEmpty) return 'مطلوب';
         final words =
             v.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
-        if (words.length < 4) return 'الاسم لازم يكون رباعي';
+        if (words.length < 4) return 'يجب أن يكون الاسم رباعيًا';
         return null;
       };
     }
     const required = {
       'judicialRank',
       'workPlace',
-      'accountingUnit',
       'currentCourt',
       'mobile',
       'whatsapp',

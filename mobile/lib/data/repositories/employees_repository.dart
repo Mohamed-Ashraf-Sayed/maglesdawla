@@ -19,6 +19,7 @@ class EmployeesRepository {
     required String position,
     String? department,
     String? phone,
+    String? workHours,
     String? photoUrl,
     int order = 0,
   }) async {
@@ -27,6 +28,7 @@ class EmployeesRepository {
       'position': position,
       if (department != null) 'department': department,
       if (phone != null) 'phone': phone,
+      if (workHours != null) 'workHours': workHours,
       if (photoUrl != null) 'photoUrl': photoUrl,
       'order': order,
     });
@@ -39,6 +41,7 @@ class EmployeesRepository {
     String? position,
     String? department,
     String? phone,
+    String? workHours,
     String? photoUrl,
     int? order,
   }) async {
@@ -47,6 +50,7 @@ class EmployeesRepository {
       if (position != null) 'position': position,
       if (department != null) 'department': department,
       if (phone != null) 'phone': phone,
+      if (workHours != null) 'workHours': workHours,
       if (photoUrl != null) 'photoUrl': photoUrl,
       if (order != null) 'order': order,
     });

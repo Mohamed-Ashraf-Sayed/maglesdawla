@@ -106,7 +106,7 @@ class _AdminMemberEditScreenState extends ConsumerState<AdminMemberEditScreen> {
     if (!_formKey.currentState!.validate()) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('فيه حقول مطلوبة فاضية، تأكد من البيانات'),
+          content: Text('توجد حقول مطلوبة فارغة، تأكد من البيانات'),
           backgroundColor: AppColors.danger,
         ),
       );
@@ -200,7 +200,7 @@ class _AdminMemberEditScreenState extends ConsumerState<AdminMemberEditScreen> {
                             SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                'وضع الإدارة: التعديلات هتتحفظ مباشرة على البيانات الرسمية للعضو',
+                                'وضع الإدارة: ستُحفظ التعديلات مباشرة على البيانات الرسمية للعضو',
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700,
@@ -270,14 +270,14 @@ class _AdminMemberEditScreenState extends ConsumerState<AdminMemberEditScreen> {
       'fullNameEn': 'اسم الشهرة',
       'judicialRank': 'الدرجة الوظيفية',
       'workPlace': 'جهة العمل',
-      'accountingUnit': 'الوحدة الحسابية',
+      'accountingUnit': 'جهة الانتداب',
       'currentCourt': 'المحكمة الحالية',
       'currentPosition': 'المنصب الحالي',
       'mobile': 'رقم الهاتف',
       'secondaryMobile': 'رقم هاتف آخر',
       'whatsapp': 'رقم واتساب',
-      'homePhone': 'تليفون المنزل',
-      'emailSecondary': 'إيميل بديل',
+      'homePhone': 'هاتف المنزل',
+      'emailSecondary': 'بريد إلكتروني بديل',
       'governorate': 'المحافظة',
       'address': 'محل الإقامة',
       'correspondenceAddress': 'عنوان المراسلات',

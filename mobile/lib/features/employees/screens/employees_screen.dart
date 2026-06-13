@@ -242,6 +242,20 @@ class _EmployeeTile extends StatelessWidget {
     required this.onDelete,
   });
 
+  void _openDetailsSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      ),
+      builder: (_) => _EmployeeDetailsSheet(
+        employee: employee,
+        onCallTap: () => _openPhoneSheet(context),
+      ),
+    );
+  }
+
   void _openPhoneSheet(BuildContext context) {
     if (employee.phone == null || employee.phone!.isEmpty) return;
     final phone = employee.phone!;
@@ -252,7 +266,7 @@ class _EmployeeTile extends StatelessWidget {
       try {
         final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
         if (!ok && context.mounted) {
-          AppSnackbar.error(context, 'مفيش تطبيق يقدر يفتح ده');
+          AppSnackbar.error(context, 'لا يوجد تطبيق يمكنه فتح هذا');
         }
       } catch (_) {
         if (context.mounted) AppSnackbar.error(context, 'تعذر فتح التطبيق');
@@ -342,6 +356,7 @@ class _EmployeeTile extends StatelessWidget {
     final hasPhone = employee.phone != null && employee.phone!.isNotEmpty;
     return Card(
       child: ListTile(
+        onTap: () => _openDetailsSheet(context),
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         leading: CircleAvatar(
           radius: 26,
@@ -430,6 +445,287 @@ class _EmployeeTile extends StatelessWidget {
                   ),
                 ],
               ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Bottom sheet with the employee's full details — most importantly the
+/// work hours — styled to match the app's floating 3D aesthetic.
+class _EmployeeDetailsSheet extends StatelessWidget {
+  final Employee employee;
+  final VoidCallback onCallTap;
+  const _EmployeeDetailsSheet({
+    required this.employee,
+    required this.onCallTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final hasPhoto = employee.photoUrl != null && employee.photoUrl!.isNotEmpty;
+    final hasPhone = employee.phone != null && employee.phone!.isNotEmpty;
+    final hasDept =
+        employee.department != null && employee.department!.trim().isNotEmpty;
+    final hours = employee.workHours?.trim();
+
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Drag handle
+            Container(
+              width: 44,
+              height: 4.5,
+              decoration: BoxDecoration(
+                color: AppColors.border,
+                borderRadius: BorderRadius.circular(3),
+              ),
+            ),
+            const SizedBox(height: 18),
+            // Coin avatar
+            Container(
+              width: 88,
+              height: 88,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: hasPhoto ? null : AppColors.primaryGradient,
+                border: Border.all(
+                  color: AppColors.primaryLight.withValues(alpha: 0.55),
+                  width: 2.5,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.primary.withValues(alpha: 0.3),
+                    blurRadius: 16,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
+                image: hasPhoto
+                    ? DecorationImage(
+                        image: NetworkImage(employee.photoUrl!),
+                        fit: BoxFit.cover,
+                      )
+                    : null,
+              ),
+              alignment: Alignment.center,
+              child: hasPhoto
+                  ? null
+                  : Text(
+                      employee.name.isNotEmpty
+                          ? employee.name.characters.first
+                          : '؟',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 32,
+                      ),
+                    ),
+            ),
+            const SizedBox(height: 14),
+            Text(
+              employee.name,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontWeight: FontWeight.w900,
+                fontSize: 18,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              employee.position,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: AppColors.primary,
+                fontWeight: FontWeight.w700,
+                fontSize: 14,
+              ),
+            ),
+            if (hasDept) ...[
+              const SizedBox(height: 8),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: AppColors.primary.withValues(alpha: 0.15),
+                  ),
+                ),
+                child: Text(
+                  employee.department!,
+                  style: const TextStyle(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+            ],
+            const SizedBox(height: 20),
+            // Work hours — the headline info of this sheet.
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Colors.white, Color(0xFFF5F9F8)],
+                ),
+                borderRadius: BorderRadius.circular(18),
+                border:
+                    Border.all(color: AppColors.border.withValues(alpha: 0.6)),
+                boxShadow: AppColors.softShadow(opacity: 0.1, blur: 14, y: 6),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 46,
+                    height: 46,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [AppColors.accent, Color(0xFFB8924F)],
+                      ),
+                      borderRadius: BorderRadius.circular(14),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.accent.withValues(alpha: 0.4),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: const Icon(
+                      Icons.schedule_rounded,
+                      color: Colors.white,
+                      size: 24,
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'ساعات العمل',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          (hours != null && hours.isNotEmpty)
+                              ? hours
+                              : 'غير محددة',
+                          style: TextStyle(
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w800,
+                            color: (hours != null && hours.isNotEmpty)
+                                ? AppColors.textPrimary
+                                : AppColors.textSecondary,
+                            height: 1.4,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (hasPhone) ...[
+              const SizedBox(height: 12),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Colors.white, Color(0xFFF5F9F8)],
+                  ),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                      color: AppColors.border.withValues(alpha: 0.6)),
+                  boxShadow: AppColors.softShadow(opacity: 0.1, blur: 14, y: 6),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 46,
+                      height: 46,
+                      decoration: BoxDecoration(
+                        gradient: AppColors.primaryGradient,
+                        borderRadius: BorderRadius.circular(14),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.primary.withValues(alpha: 0.35),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: const Icon(
+                        Icons.phone_rounded,
+                        color: Colors.white,
+                        size: 22,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'رقم الهاتف',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            employee.phone!,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Material(
+                      color: AppColors.success,
+                      borderRadius: BorderRadius.circular(13),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(13),
+                        onTap: () {
+                          Navigator.pop(context);
+                          onCallTap();
+                        },
+                        child: const SizedBox(
+                          width: 42,
+                          height: 42,
+                          child: Icon(Icons.call_rounded,
+                              color: Colors.white, size: 21),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ],
         ),
       ),

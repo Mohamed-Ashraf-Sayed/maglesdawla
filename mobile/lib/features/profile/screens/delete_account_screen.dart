@@ -116,10 +116,10 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
                   ..._bullet('إزالة بياناتك من دليل الأعضاء'),
                   ..._bullet('حذف صورتك ومعلوماتك الشخصية'),
                   ..._bullet('إنهاء جميع جلسات الدخول'),
-                  ..._bullet('حذف اقتراحاتك وشكاوايا'),
+                  ..._bullet('حذف اقتراحاتك وشكاواك'),
                   const SizedBox(height: 8),
                   const Text(
-                    'الأخبار والتعاقدات والأحداث اللي نشرتها كأدمن هتفضل في النظام بدون اسم.',
+                    'الأخبار والتعاقدات والأحداث التي نشرتها كمسؤول ستبقى في النظام دون اسم.',
                     style: TextStyle(
                       fontSize: 12,
                       color: AppColors.textSecondary,

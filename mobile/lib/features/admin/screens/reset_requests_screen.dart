@@ -21,7 +21,7 @@ class ResetRequestsScreen extends ConsumerWidget {
       builder: (_) => AlertDialog(
         title: const Text('الموافقة على الاستعادة'),
         content: Text(
-          'هل تأكدت من هوية "${r.name ?? 'العضو'}"؟ بعد الموافقة هيقدر يعيّن كلمة مرور جديدة خلال ساعة.',
+          'هل تأكدت من هوية "${r.name ?? 'العضو'}"؟ بعد الموافقة سيتمكن من تعيين كلمة مرور جديدة خلال ساعة.',
         ),
         actions: [
           TextButton(
@@ -224,7 +224,7 @@ class _EmptyState extends StatelessWidget {
                 Icon(Icons.lock_reset, size: 56, color: AppColors.textSecondary),
                 SizedBox(height: 8),
                 Text(
-                  'مفيش طلبات استعادة',
+                  'لا توجد طلبات استعادة',
                   style: TextStyle(color: AppColors.textSecondary),
                 ),
               ],

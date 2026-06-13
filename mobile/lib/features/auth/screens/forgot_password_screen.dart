@@ -108,11 +108,11 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     final name = _fullNameCtrl.text.trim();
     final words = name.split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
     if (words.length < 4) {
-      _setError('اكتب اسمك رباعي (4 أسماء على الأقل)');
+      _setError('اكتب اسمك رباعيًا (4 أسماء على الأقل)');
       return;
     }
     if (!RegExp(r'^\d{14}$').hasMatch(_nid)) {
-      _setError('الرقم القومي لازم يكون 14 رقم');
+      _setError('الرقم القومي يجب أن يكون 14 رقمًا');
       return;
     }
     if (_mobile.length < 7) {
@@ -154,13 +154,13 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           e.type == DioExceptionType.connectionTimeout ||
           e.type == DioExceptionType.receiveTimeout ||
           e.type == DioExceptionType.sendTimeout) {
-        return 'مفيش اتصال بالإنترنت. تأكد من الشبكة وحاول تاني';
+        return 'لا يوجد اتصال بالإنترنت. تأكد من الشبكة وحاول مرة أخرى';
       }
       final data = e.response?.data;
       if (data is Map && data['error'] != null) {
         code = data['error'].toString();
       }
-      if (e.response?.statusCode == 429) return 'محاولات كتيرة. استنى شوية وحاول تاني';
+      if (e.response?.statusCode == 429) return 'محاولات كثيرة. انتظر قليلًا وحاول مرة أخرى';
     }
     code ??= e.toString();
     if (code.contains('id_mobile_mismatch')) {
@@ -170,7 +170,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       return 'انتهت مدة الموافقة، اطلب الاستعادة من جديد';
     }
     if (code.contains('too_many')) {
-      return 'محاولات كتيرة. استنى شوية وحاول تاني';
+      return 'محاولات كثيرة. انتظر قليلًا وحاول مرة أخرى';
     }
     return 'حدث خطأ، حاول لاحقًا';
   }
@@ -342,7 +342,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         iconColor: AppColors.primary,
         title: 'استعادة كلمة المرور',
         subtitle:
-            'أدخل اسمك ورقمك القومي ورقم الموبايل المسجل، وهيتم إرسال طلبك لإدارة النادي للموافقة',
+            'أدخل اسمك ورقمك القومي ورقم الموبايل المسجل، وسيُرسل طلبك إلى إدارة النادي للموافقة',
         children: [
           TextField(
             controller: _fullNameCtrl,
@@ -394,7 +394,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         iconColor: AppColors.warning,
         title: 'في انتظار موافقة الإدارة',
         subtitle:
-            'تم إرسال طلبك للإدارة. أول ما يوافقوا هتقدر تعيّن كلمة مرور جديدة.\nممكن تستنى هنا أو ترجع للتطبيق وتيجي تاني.',
+            'تم إرسال طلبك إلى الإدارة. فور الموافقة ستتمكن من تعيين كلمة مرور جديدة.\nيمكنك الانتظار هنا أو العودة لاحقًا.',
         children: [
           Container(
             padding: const EdgeInsets.all(14),
@@ -412,7 +412,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'لو محتاج تستعجل، تواصل مع إدارة النادي',
+                    'إذا أردت الاستعجال، تواصل مع إدارة النادي',
                     style: TextStyle(
                       fontSize: 12.5,
                       color: AppColors.textSecondary,
@@ -529,7 +529,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           ),
           const SizedBox(height: 8),
           const Text(
-            'تقدر دلوقتي تسجل دخول بكلمة المرور الجديدة',
+            'يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة',
             style: TextStyle(color: AppColors.textSecondary, height: 1.6),
             textAlign: TextAlign.center,
           ),

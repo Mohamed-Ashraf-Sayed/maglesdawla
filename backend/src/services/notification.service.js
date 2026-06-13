@@ -61,4 +61,24 @@ async function notifyAdmins({ title, body, data }) {
   });
 }
 
-module.exports = { notifyUser, broadcast, notifyAdmins };
+// Push-only notification to all members of a chat group (excluding the sender).
+// Chat messages have their own screen, so we don't persist a Notification row.
+async function notifyGroupMembers(groupId, { title, body, data, excludeUserId }) {
+  const members = await prisma.chatGroupMember.findMany({
+    where: { groupId },
+    select: { userId: true },
+  });
+  const targets = members
+    .map((m) => m.userId)
+    .filter((id) => id !== excludeUserId);
+  if (!targets.length) return;
+  await sendOneSignal({
+    include_aliases: { external_id: targets },
+    target_channel: 'push',
+    headings: { ar: title, en: title },
+    contents: { ar: body, en: body },
+    data: data || undefined,
+  });
+}
+
+module.exports = { notifyUser, broadcast, notifyAdmins, notifyGroupMembers };

@@ -18,6 +18,7 @@ const suggestionsRoutes = require('./routes/suggestions.routes');
 const exportRoutes = require('./routes/export.routes');
 const boardRoutes = require('./routes/board.routes');
 const employeesRoutes = require('./routes/employees.routes');
+const chatsRoutes = require('./routes/chats.routes');
 const filesRoutes = require('./routes/files.routes');
 const legalRoutes = require('./routes/legal.routes');
 const versionRoutes = require('./routes/version.routes');
@@ -46,6 +47,7 @@ app.use('/api/suggestions', suggestionsRoutes);
 app.use('/api/export', exportRoutes);
 app.use('/api/board', boardRoutes);
 app.use('/api/employees', employeesRoutes);
+app.use('/api/chats', chatsRoutes);
 
 // Auth-protected file serving (replaces previous static /uploads)
 app.use('/api/files', filesRoutes);
@@ -74,7 +76,11 @@ app.use((err, req, res, _next) => {
 });
 
 if (require.main === module) {
-  app.listen(env.port, () => {
+  const http = require('http');
+  const { initIo } = require('./realtime/io');
+  const server = http.createServer(app);
+  initIo(server);
+  server.listen(env.port, () => {
     console.log(`[maglesdawla] listening on :${env.port} (${env.nodeEnv})`);
   });
 }

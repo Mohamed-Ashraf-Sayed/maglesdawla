@@ -1,9 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:onesignal_flutter/onesignal_flutter.dart';
 
-// TODO(maglesdawla): ضع OneSignal App ID الخاص بتطبيق مجلس الدولة هنا.
-// لحد ما يتظبط، الـ push معطّل (initialize بيتخطّى لو القيمة فاضية).
-const _oneSignalAppId = '';
+// OneSignal App ID الخاص بتطبيق نادي قضاة مجلس الدولة.
+const _oneSignalAppId = '8da92672-f3a9-409d-bc8d-ee9921d4f686';
 
 class PushService {
   final Ref ref;

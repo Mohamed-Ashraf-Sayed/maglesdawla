@@ -31,7 +31,7 @@ class MainShell extends ConsumerWidget {
       branch: 2,
       icon: Icons.event_outlined,
       activeIcon: Icons.event,
-      label: 'الأخبار والمناسبات',
+      label: 'الأخبار',
       badgeKey: 'events',
     ),
     _TabItem(
@@ -40,6 +40,13 @@ class MainShell extends ConsumerWidget {
       activeIcon: Icons.description,
       label: 'التعاقدات',
       badgeKey: 'contracts',
+    ),
+    _TabItem(
+      branch: 5,
+      icon: Icons.forum_outlined,
+      activeIcon: Icons.forum,
+      label: 'المحادثات',
+      badgeKey: 'chat',
     ),
     _TabItem(
       branch: 4,
@@ -53,10 +60,20 @@ class MainShell extends ConsumerWidget {
   /// Everyone else (members + admins) sees the full bar.
   List<_TabItem> _tabsFor(WidgetRef ref) {
     final user = ref.read(authControllerProvider).user;
+    var tabs = _allTabs;
     if (user?.isEditor == true) {
-      return _allTabs.where((t) => t.branch >= 2).toList();
+      tabs = tabs.where((t) => t.branch >= 2).toList();
     }
-    return _allTabs;
+    // Chat tab shows only for admins, or members the admin added to a group.
+    final isAdmin = user?.isAdmin == true;
+    final hasGroups = ref.watch(chatSummaryProvider).maybeWhen(
+          data: (s) => s.hasGroups,
+          orElse: () => false,
+        );
+    if (!isAdmin && !hasGroups) {
+      tabs = tabs.where((t) => t.branch != 5).toList();
+    }
+    return tabs;
   }
 
   void _onTabTapped(WidgetRef ref, String? badgeKey, int currentCount) {
@@ -78,12 +95,14 @@ class MainShell extends ConsumerWidget {
     }).catchError((_) {});
   }
 
-  int _badgeFor(String? key, UnreadCounts counts) {
+  int _badgeFor(String? key, UnreadCounts counts, int chatUnread) {
     switch (key) {
       case 'events':
         return counts.events;
       case 'contracts':
         return counts.contracts;
+      case 'chat':
+        return chatUnread;
       default:
         return 0;
     }
@@ -94,6 +113,10 @@ class MainShell extends ConsumerWidget {
     final counts = ref.watch(unreadCountProvider).maybeWhen(
           data: (c) => c,
           orElse: () => const UnreadCounts(total: 0, byType: {}),
+        );
+    final chatUnread = ref.watch(chatSummaryProvider).maybeWhen(
+          data: (s) => s.unread,
+          orElse: () => 0,
         );
     return Scaffold(
       body: shell,
@@ -112,7 +135,7 @@ class MainShell extends ConsumerWidget {
           top: false,
           minimum: const EdgeInsets.only(bottom: 6),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(28, 10, 28, 4),
+            padding: const EdgeInsets.fromLTRB(8, 10, 8, 4),
             child: Builder(builder: (_) {
               final tabs = _tabsFor(ref);
               return Row(
@@ -120,7 +143,7 @@ class MainShell extends ConsumerWidget {
                 children: List.generate(tabs.length, (i) {
                   final t = tabs[i];
                   final selected = shell.currentIndex == t.branch;
-                  final badgeCount = _badgeFor(t.badgeKey, counts);
+                  final badgeCount = _badgeFor(t.badgeKey, counts, chatUnread);
                   return _NavTab(
                     item: t,
                     selected: selected,

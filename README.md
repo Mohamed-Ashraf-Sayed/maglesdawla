@@ -1,11 +1,11 @@
-# Qodah - نادي القضاة
+# نادي قضاة مجلس الدولة
 
-أبلكيشن موبايل لنادي القضاة - دليل الأعضاء (المستشارين) مع نظام موافقة من الأدمن، بحث وفلترة، أخبار النادي، إشعارات Push، وتصدير PDF.
+تطبيق موبايل لنادي قضاة مجلس الدولة — دليل الأعضاء (المستشارين) مع نظام موافقة من الأدمن، بحث وفلترة، أخبار وقرارات النادي، التعاقدات والخصومات، محادثات جماعية فورية، وإشعارات Push.
 
 ## البنية
 
 ```
-qodah/
+maglesdawla/
 ├── backend/    # Node.js + Express + Prisma + PostgreSQL
 └── mobile/     # Flutter (iOS + Android)
 ```
@@ -20,8 +20,8 @@ cp .env.example .env
 # اضبط DATABASE_URL والـ JWT secrets
 
 npm install
-npx prisma migrate dev --name init
-npm run seed   # ينشئ admin@qodah.local / Admin@12345
+npx prisma migrate deploy
+npm run seed   # ينشئ admin@maglesdawla.local / Admin@12345
 npm run dev
 # السيرفر شغّال على http://localhost:4000
 ```
@@ -39,30 +39,23 @@ flutter run --dart-define=API_BASE_URL=http://YOUR-HOST-IP:4000
 
 ## Stack
 
-- **Backend:** Node.js, Express, Prisma, PostgreSQL, JWT, Multer, PDFKit, Firebase Admin (FCM)
-- **Mobile:** Flutter, Riverpod, go_router, Dio, secure_storage, firebase_messaging
+- **Backend:** Node.js, Express, Prisma, PostgreSQL, JWT, Multer, Socket.io, OneSignal
+- **Mobile:** Flutter, Riverpod, go_router, Dio, secure_storage, socket_io_client, onesignal_flutter
 
 ## الفيتشرز
 
 - تسجيل عضو جديد بموافقة الأدمن
 - دليل أعضاء بالبحث والفلترة (المحافظة، الدرجة الوظيفية، التخصص)
 - بطاقة عضو فيها كل البيانات + اتصال/واتساب/إيميل
-- تعديل البروفايل ورفع صورة
-- أخبار وإعلانات النادي
-- إشعارات داخل الأبلكيشن + Push (FCM)
-- تصدير الدليل أو بطاقة عضو PDF
-- لوحة إدارة جوا الأبلكيشن (موافقة على الطلبات، إدارة الأعضاء، نشر أخبار، إشعار جماعي)
+- تعديل البروفايل ورفع صورة + قفل التطبيق بالبصمة
+- أخبار وقرارات النادي
+- التعاقدات والخصومات الحصرية للأعضاء (عرض ملفات PDF)
+- محادثات جماعية فورية (Socket.io) مع علامات الاستلام والقراءة ومرفقات صور/PDF
+- دليل موظفي النادي بساعات العمل + تشكيل مجلس الإدارة
+- الاقتراحات والشكاوى
+- إشعارات داخل التطبيق + Push (OneSignal)
+- لوحة إدارة داخل التطبيق (موافقة على الطلبات، إدارة الأعضاء، نشر أخبار، إنشاء مجموعات محادثة)
 
 ## Auth
 
-JWT access token (15 دقيقة) + refresh token (30 يوم).
-
-## التحقق E2E
-
-1. شغّل الباك إند والموبايل
-2. سجّل عضو جديد من الأبلكيشن - هتلاقي الحساب في حالة PENDING
-3. سجّل دخول بالأدمن (admin@qodah.local) - هتشوف الطلب في تبويب الإدارة
-4. وافق على الطلب - العضو يقدر يدخل الدليل ويبحث
-5. اضغط على عضو واتصل/واتس/PDF
-6. الأدمن ينشر خبر مع تفعيل "إشعار لكل الأعضاء"
-# nadyalqodah
+JWT access token (15 دقيقة) + refresh token (30 يوم). الدخول بالرقم القومي (14 رقم) + كلمة المرور.

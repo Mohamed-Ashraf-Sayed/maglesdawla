@@ -135,7 +135,7 @@ class _LogTile extends StatelessWidget {
       case 'DELETE_MEMBER':
         return (icon: Icons.delete_outline, color: AppColors.danger);
       case 'BROADCAST_NOTIFICATION':
-        return (icon: Icons.campaign, color: AppColors.accent);
+        return (icon: Icons.campaign, color: AppColors.primary);
       case 'CREATE_EVENT':
       case 'UPDATE_EVENT':
         return (icon: Icons.event, color: AppColors.primary);
@@ -297,7 +297,7 @@ class _EmptyState extends StatelessWidget {
                     size: 56, color: AppColors.textSecondary),
                 SizedBox(height: 8),
                 Text(
-                  'مفيش نشاط مسجل',
+                  'لا يوجد نشاط مسجل',
                   style: TextStyle(color: AppColors.textSecondary),
                 ),
               ],

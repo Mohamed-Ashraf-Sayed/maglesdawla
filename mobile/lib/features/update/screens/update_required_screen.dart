@@ -184,12 +184,12 @@ class _UpdateRequiredScreenState extends ConsumerState<UpdateRequiredScreen>
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           const Icon(Icons.new_releases_outlined,
-                              color: AppColors.accent, size: 16),
+                              color: AppColors.primary, size: 16),
                           const SizedBox(width: 6),
                           Text(
                             'الإصدار الجديد $latestVersion',
                             style: const TextStyle(
-                              color: AppColors.accent,
+                              color: AppColors.primary,
                               fontWeight: FontWeight.w700,
                               fontSize: 13,
                             ),

@@ -20,72 +20,64 @@ class EventsScreen extends ConsumerWidget {
     final async = ref.watch(eventsListProvider);
     final isAdmin = ref.watch(authControllerProvider).user?.canManageContent == true;
 
-    return DefaultTabController(
-      length: 2,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('الأخبار والمناسبات'),
-          actions: [
-            if (isAdmin)
-              IconButton(
-                icon: const Icon(Icons.add),
-                tooltip: 'إضافة خبر / مناسبة',
-                onPressed: () => context.push('/events/new'),
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('أخبار وقرارات النادي'),
+        actions: [
+          if (isAdmin)
+            IconButton(
+              icon: const Icon(Icons.add),
+              tooltip: 'إضافة خبر / قرار',
+              onPressed: () => context.push('/events/new'),
+            ),
+        ],
+      ),
+      body: async.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, _) => Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.cloud_off, size: 64, color: AppColors.textSecondary),
+              const SizedBox(height: 12),
+              const Text('تعذر تحميل الأخبار'),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                icon: const Icon(Icons.refresh),
+                label: const Text('إعادة المحاولة'),
+                onPressed: () => ref.refresh(eventsListProvider),
               ),
-          ],
-          bottom: const TabBar(
-            indicatorColor: Colors.white,
-            indicatorWeight: 3,
-            labelColor: Colors.white,
-            unselectedLabelColor: Colors.white70,
-            labelStyle: TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
-            tabs: [
-              Tab(text: 'القادمة'),
-              Tab(text: 'السابقة'),
             ],
           ),
         ),
-        body: async.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+        data: (items) {
+          if (items.isEmpty) return _EmptyEvents(ref: ref);
+          // One unified feed: newest first (events by date, news by post time).
+          final sorted = [...items]
+            ..sort((a, b) {
+              final ad = a.startsAt ?? a.createdAt;
+              final bd = b.startsAt ?? b.createdAt;
+              return bd.compareTo(ad);
+            });
+          final featured = sorted.first;
+          final rest = sorted.skip(1).toList();
+          return RefreshIndicator(
+            onRefresh: () async => ref.refresh(eventsListProvider),
+            child: ListView(
+              padding: const EdgeInsets.all(12),
               children: [
-                const Icon(Icons.cloud_off, size: 64, color: AppColors.textSecondary),
-                const SizedBox(height: 12),
-                const Text('تعذر تحميل الأخبار'),
-                const SizedBox(height: 12),
-                OutlinedButton.icon(
-                  icon: const Icon(Icons.refresh),
-                  label: const Text('إعادة المحاولة'),
-                  onPressed: () => ref.refresh(eventsListProvider),
-                ),
+                _FeaturedEventCard(event: featured),
+                if (rest.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  ...rest.map((e) => Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: _CompactEventCard(event: e),
+                      )),
+                ],
               ],
             ),
-          ),
-          data: (items) {
-            // News posts (no startsAt) live in the "upcoming/current" tab —
-            // they show alongside future events at the top of the feed.
-            final upcoming = items.where((e) => e.isUpcoming || e.isNews).toList()
-              ..sort((a, b) {
-                final ad = a.startsAt ?? a.createdAt;
-                final bd = b.startsAt ?? b.createdAt;
-                // News items: most recent first. Events: nearest first.
-                if (a.isNews && b.isNews) return bd.compareTo(ad);
-                if (a.isNews) return -1;
-                if (b.isNews) return 1;
-                return ad.compareTo(bd);
-              });
-            final past = items.where((e) => e.isPast).toList()
-              ..sort((a, b) => b.startsAt!.compareTo(a.startsAt!));
-            return TabBarView(
-              children: [
-                _UpcomingTab(items: upcoming),
-                _PastTab(items: past),
-              ],
-            );
-          },
-        ),
+          );
+        },
       ),
     );
   }
@@ -122,67 +114,7 @@ String _relativeLabel(DateTime? startsAt) {
   return '';
 }
 
-// --- Upcoming Tab ---
-
-class _UpcomingTab extends ConsumerWidget {
-  final List<ClubEvent> items;
-  const _UpcomingTab({required this.items});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (items.isEmpty) return _EmptyEvents(isUpcoming: true, ref: ref);
-
-    final featured = items.first;
-    final rest = items.skip(1).toList();
-
-    return RefreshIndicator(
-      onRefresh: () async => ref.refresh(eventsListProvider),
-      child: ListView(
-        padding: const EdgeInsets.all(12),
-        children: [
-          _FeaturedEventCard(event: featured),
-          if (rest.isNotEmpty) ...[
-            const Padding(
-              padding: EdgeInsets.fromLTRB(4, 20, 4, 8),
-              child: Text(
-                'الأخبار والمناسبات السابقة',
-                style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14),
-              ),
-            ),
-            ...rest.map((e) => Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: _CompactEventCard(event: e),
-                )),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-// --- Past Tab ---
-
-class _PastTab extends ConsumerWidget {
-  final List<ClubEvent> items;
-  const _PastTab({required this.items});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (items.isEmpty) return _EmptyEvents(isUpcoming: false, ref: ref);
-
-    return RefreshIndicator(
-      onRefresh: () async => ref.refresh(eventsListProvider),
-      child: ListView.separated(
-        padding: const EdgeInsets.all(12),
-        itemCount: items.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 10),
-        itemBuilder: (_, i) => _CompactEventCard(event: items[i], isPast: true),
-      ),
-    );
-  }
-}
-
-// --- Featured (next upcoming) ---
+// --- Featured card (newest item) ---
 
 class _FeaturedEventCard extends ConsumerWidget {
   final ClubEvent event;
@@ -412,15 +344,14 @@ class _DetailRow extends StatelessWidget {
 
 class _CompactEventCard extends ConsumerWidget {
   final ClubEvent event;
-  final bool isPast;
-  const _CompactEventCard({required this.event, this.isPast = false});
+  const _CompactEventCard({required this.event});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isAdmin = ref.watch(authControllerProvider).user?.canManageContent == true;
     final icon = _categoryIcon(event.category);
-    final relative = isPast ? '' : _relativeLabel(event.startsAt);
-    final accent = isPast ? AppColors.textSecondary : AppColors.primary;
+    final relative = _relativeLabel(event.startsAt);
+    final accent = AppColors.primary;
 
     return Card(
       child: InkWell(
@@ -540,7 +471,7 @@ class _CompactEventCard extends ConsumerWidget {
                             relative,
                             style: const TextStyle(
                               fontSize: 10,
-                              color: Color(0xFF8B6914),
+                              color: AppColors.primary,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
@@ -622,9 +553,8 @@ class _CompactEventCard extends ConsumerWidget {
 // --- Empty state ---
 
 class _EmptyEvents extends StatelessWidget {
-  final bool isUpcoming;
   final WidgetRef ref;
-  const _EmptyEvents({required this.isUpcoming, required this.ref});
+  const _EmptyEvents({required this.ref});
 
   @override
   Widget build(BuildContext context) {
@@ -647,26 +577,24 @@ class _EmptyEvents extends StatelessWidget {
                         color: AppColors.primary.withValues(alpha: 0.08),
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(
-                        isUpcoming ? Icons.event_available : Icons.history,
+                      child: const Icon(
+                        Icons.article_outlined,
                         size: 56,
                         color: AppColors.primary,
                       ),
                     ),
                     const SizedBox(height: 16),
-                    Text(
-                      isUpcoming ? 'مفيش أخبار أو مناسبات' : 'مفيش أخبار سابقة',
-                      style: const TextStyle(
+                    const Text(
+                      'لا توجد أخبار أو قرارات',
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w900,
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Text(
-                      isUpcoming
-                          ? 'هتظهر هنا فعاليات النادي القادمة'
-                          : 'الفعاليات اللي عدت هتظهر هنا',
-                      style: const TextStyle(
+                    const Text(
+                      'ستظهر هنا أخبار وقرارات النادي فور نشرها',
+                      style: TextStyle(
                         color: AppColors.textSecondary,
                       ),
                       textAlign: TextAlign.center,
@@ -688,7 +616,7 @@ Future<void> _confirmDelete(
     context: ctx,
     builder: (c) => AlertDialog(
       title: const Text('حذف'),
-      content: Text('متأكد من حذف "${event.title}"؟'),
+      content: Text('هل أنت متأكد من حذف "${event.title}"؟'),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(c, false),

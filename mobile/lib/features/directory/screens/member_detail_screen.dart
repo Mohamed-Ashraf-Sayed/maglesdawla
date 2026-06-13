@@ -229,6 +229,11 @@ class MemberDetailScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('بطاقة عضو'),
+        // Flat header: this screen's teal hero panel continues right below the
+        // AppBar, so the global curved shape would cut the two apart.
+        shape: const RoundedRectangleBorder(),
+        elevation: 0,
+        scrolledUnderElevation: 0,
         actions: [
           if (isAdmin)
             IconButton(
@@ -258,30 +263,38 @@ class MemberDetailScreen extends ConsumerWidget {
             padding: EdgeInsets.zero,
             child: Column(
               children: [
-                // --- Navy hero with avatar + identity ---
+                // --- Teal hero: clean identity header ---
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 26),
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
+                  padding: const EdgeInsetsDirectional.fromSTEB(24, 12, 24, 28),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
                       begin: Alignment.topRight,
                       end: Alignment.bottomLeft,
                       colors: [AppColors.primary, AppColors.primaryDark],
                     ),
-                    borderRadius: BorderRadius.vertical(
-                      bottom: Radius.circular(28),
+                    borderRadius: const BorderRadius.vertical(
+                      bottom: Radius.circular(30),
                     ),
+                    boxShadow:
+                        AppColors.softShadow(opacity: 0.18, blur: 16, y: 8),
                   ),
                   child: Column(
                     children: [
+                      // White backing keeps the letter fallback readable on teal.
                       Container(
-                        padding: const EdgeInsets.all(4),
+                        padding: const EdgeInsets.all(3.5),
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          border: Border.all(
-                            color: AppColors.accent.withValues(alpha: 0.55),
-                            width: 2.5,
-                          ),
+                          color: Colors.white,
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFF2A4640)
+                                  .withValues(alpha: 0.30),
+                              blurRadius: 14,
+                              offset: const Offset(0, 6),
+                            ),
+                          ],
                         ),
                         child: MemberAvatar(
                           photoUrl: m.photoUrl,
@@ -292,55 +305,57 @@ class MemberDetailScreen extends ConsumerWidget {
                           heroTag: 'member_photo_${m.id}',
                         ),
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 16),
                       Text(
                         m.fullNameAr,
-                        style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w900,
-                          color: Colors.white,
-                        ),
                         textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 21,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                          height: 1.25,
+                        ),
                       ),
                       if (m.fullNameEn != null && m.fullNameEn!.isNotEmpty) ...[
-                        const SizedBox(height: 3),
+                        const SizedBox(height: 4),
                         Text(
                           'الشهرة: ${m.fullNameEn}',
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            color: Colors.white.withValues(alpha: 0.75),
-                          ),
                           textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            color: Colors.white.withValues(alpha: 0.7),
+                          ),
                         ),
                       ],
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 14),
+                      // Single accent point: flat gold rank chip.
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 6),
+                            horizontal: 14, vertical: 5),
                         decoration: BoxDecoration(
-                          color: AppColors.accent.withValues(alpha: 0.18),
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
-                            color: AppColors.accent.withValues(alpha: 0.5),
-                          ),
+                          color: AppColors.accent,
+                          borderRadius: BorderRadius.circular(30),
                         ),
                         child: Text(
                           m.judicialRank,
                           style: const TextStyle(
-                            color: Color(0xFFE8CF8F),
+                            color: Color(0xFF3D2F15),
                             fontWeight: FontWeight.w800,
                             fontSize: 13,
+                            height: 1.4,
                           ),
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 10),
                       Text(
                         m.currentCourt,
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.82),
-                          fontSize: 13,
-                        ),
                         textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.white.withValues(alpha: 0.78),
+                        ),
                       ),
                     ],
                   ),
@@ -425,7 +440,7 @@ class MemberDetailScreen extends ConsumerWidget {
     }
     addSection('بيانات وظيفية', [
       (label: 'جهة العمل', value: m.workPlace),
-      (label: 'الوحدة الحسابية', value: m.accountingUnit),
+      (label: 'جهة الانتداب', value: m.accountingUnit),
       (label: 'المنصب الحالي', value: m.currentPosition),
       (label: 'التخصص', value: m.specialization),
       (label: 'المحافظة', value: m.governorate),
@@ -452,8 +467,8 @@ class MemberDetailScreen extends ConsumerWidget {
 
   Widget _idCardsSection(BuildContext context, Member m) {
     final cards = <(String, String)>[
-      if (m.idFrontUrl != null) ('وش البطاقة', m.idFrontUrl!),
-      if (m.idBackUrl != null) ('ضهر البطاقة', m.idBackUrl!),
+      if (m.idFrontUrl != null) ('وجه البطاقة', m.idFrontUrl!),
+      if (m.idBackUrl != null) ('ظهر البطاقة', m.idBackUrl!),
       if (m.membershipCardUrl != null) ('الكارنيه', m.membershipCardUrl!),
     ];
     if (cards.isEmpty) return const SizedBox.shrink();
@@ -967,7 +982,7 @@ class _SetPasswordDialogState extends State<_SetPasswordDialog> {
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(Icons.password_outlined,
-                    color: AppColors.accent, size: 28),
+                    color: AppColors.primary, size: 28),
               ),
             ),
             const SizedBox(height: 14),
@@ -978,7 +993,7 @@ class _SetPasswordDialogState extends State<_SetPasswordDialog> {
             ),
             const SizedBox(height: 6),
             const Text(
-              'هيتم تسجيل خروج العضو من كل أجهزته، ويدخل بكلمة المرور الجديدة.',
+              'سيتم تسجيل خروج العضو من كل أجهزته، ويدخل بكلمة المرور الجديدة.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 12.5,
@@ -1079,3 +1094,4 @@ class _SetPasswordDialogState extends State<_SetPasswordDialog> {
     );
   }
 }
+

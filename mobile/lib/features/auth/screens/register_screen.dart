@@ -66,7 +66,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     if (_idFront == null || _idBack == null) {
-      AppSnackbar.warning(context, 'لازم ترفع صورة وش وضهر البطاقة');
+      AppSnackbar.warning(context, 'يجب رفع صورة وجه وظهر البطاقة');
       return;
     }
     final body = <String, dynamic>{
@@ -223,7 +223,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   String? _validateFullName(String? v) {
     if (v == null || v.trim().isEmpty) return 'الحقل مطلوب';
     final words = v.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
-    if (words.length < 4) return 'الاسم لازم يكون رباعي (4 أسماء على الأقل)';
+    if (words.length < 4) return 'الاسم يجب أن يكون رباعيًا (4 أسماء على الأقل)';
     return null;
   }
 
@@ -231,9 +231,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   // instead of failing after uploading all the documents.
   String? _validatePassword(String? v) {
     if (v == null || v.isEmpty) return 'الحقل مطلوب';
-    if (v.length < 8) return 'كلمة المرور لازم 8 حروف على الأقل';
-    if (!RegExp(r'[a-zA-Z]').hasMatch(v)) return 'لازم تحتوي على حرف إنجليزي';
-    if (!RegExp(r'\d').hasMatch(v)) return 'لازم تحتوي على رقم';
+    if (v.length < 8) return 'كلمة المرور يجب أن تتكون من 8 أحرف على الأقل';
+    if (!RegExp(r'[a-zA-Z]').hasMatch(v)) return 'يجب أن تحتوي على حرف إنجليزي';
+    if (!RegExp(r'\d').hasMatch(v)) return 'يجب أن تحتوي على رقم';
     return null;
   }
 
@@ -324,7 +324,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   'fullNameEn',
                   'اسم الشهرة',
                   required: true,
-                  hint: 'الاسم اللي بتُعرف بيه',
+                  hint: 'الاسم الذي تُعرف به',
                 ),
                 _section('بيانات الدخول'),
                 _field(
@@ -338,7 +338,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     if (v == null || v.trim().isEmpty) return 'الحقل مطلوب';
                     final normalized = toEnglishDigits(v.trim());
                     if (!RegExp(r'^\d{14}$').hasMatch(normalized)) {
-                      return 'الرقم القومي لازم يكون 14 رقم';
+                      return 'الرقم القومي يجب أن يكون 14 رقمًا';
                     }
                     return null;
                   },
@@ -354,7 +354,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 _section('البيانات الوظيفية'),
                 _field('judicialRank', 'الدرجة الوظيفية', required: true, hint: 'مثال: مستشار'),
                 _field('workPlace', 'جهة العمل', required: true, hint: 'مثال: محكمة القضاء الإداري'),
-                _field('accountingUnit', 'الوحدة الحسابية التابع لها', required: true),
+                _field('accountingUnit', 'جهة الانتداب'),
                 _section('بيانات التواصل'),
                 _field('mobile', 'رقم الهاتف', required: true, keyboard: TextInputType.phone),
                 _field('secondaryMobile', 'رقم هاتف آخر (اختياري)', keyboard: TextInputType.phone),
@@ -363,10 +363,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 _section('بيانات الإقامة'),
                 _field('governorate', 'المحافظة'),
                 _field('address', 'محل الإقامة (تفصيلاً)', required: true, hint: 'الشارع، المدينة، رقم العقار'),
-                _field('correspondenceAddress', 'عنوان المراسلات', hint: 'لو يختلف عن محل الإقامة'),
+                _field('correspondenceAddress', 'عنوان المراسلات', hint: 'إن كان يختلف عن محل الإقامة'),
                 _section('صور المستندات'),
-                _imagePickerTile('صورة وش البطاقة', _idFront, 'idFront', required: true),
-                _imagePickerTile('صورة ضهر البطاقة', _idBack, 'idBack', required: true),
+                _imagePickerTile('صورة وجه البطاقة', _idFront, 'idFront', required: true),
+                _imagePickerTile('صورة ظهر البطاقة', _idBack, 'idBack', required: true),
                 _imagePickerTile('صورة الكارنيه (اختياري)', _membershipCard, 'card'),
                 if (state.error != null) ...[
                   const SizedBox(height: 8),

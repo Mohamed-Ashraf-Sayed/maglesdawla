@@ -62,7 +62,7 @@ module.exports = {
     user: process.env.SMTP_USER || '',
     pass: process.env.SMTP_PASS || '',
     from: process.env.SMTP_FROM || process.env.SMTP_USER || 'no-reply@etqanly.com',
-    fromName: process.env.SMTP_FROM_NAME || 'نادي قضاة بني سويف',
+    fromName: process.env.SMTP_FROM_NAME || 'نادي قضاة مجلس الدولة',
   },
   corsOrigin: process.env.CORS_ORIGIN || '*',
 };

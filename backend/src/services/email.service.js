@@ -62,8 +62,8 @@ async function sendEmail({ to, subject, html, text, type, code }) {
 
 function passwordResetTemplate(code) {
   return {
-    subject: 'كود استعادة كلمة المرور - نادي قضاة بني سويف',
-    text: `كود استعادة كلمة المرور: ${code}\n\nصالح لمدة 15 دقيقة.\nلو ما طلبتش الكود ده، تجاهل الإيميل.\n\nنادي قضاة بني سويف`,
+    subject: 'كود استعادة كلمة المرور - نادي قضاة مجلس الدولة',
+    text: `كود استعادة كلمة المرور: ${code}\n\nصالح لمدة 15 دقيقة.\nلو ما طلبتش الكود ده، تجاهل الإيميل.\n\nنادي قضاة مجلس الدولة`,
     html: `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head><meta charset="UTF-8"><title>استعادة كلمة المرور</title></head>
@@ -80,7 +80,7 @@ function passwordResetTemplate(code) {
         لو ما طلبتش الكود ده، تجاهل الإيميل وكلمة المرور هتفضل آمنة.
       </p>
       <hr style="border:none;border-top:1px solid #E5E7EB;margin:24px 0;">
-      <p style="color:#6B7280;font-size:12px;text-align:center;margin:0;">نادي قضاة بني سويف</p>
+      <p style="color:#6B7280;font-size:12px;text-align:center;margin:0;">نادي قضاة مجلس الدولة</p>
     </div>
   </div>
 </body>
@@ -90,8 +90,8 @@ function passwordResetTemplate(code) {
 
 function verificationTemplate(code) {
   return {
-    subject: 'تأكيد البريد الإلكتروني - نادي قضاة بني سويف',
-    text: `كود تأكيد البريد الإلكتروني: ${code}\n\nصالح لمدة 30 دقيقة.\n\nنادي قضاة بني سويف`,
+    subject: 'تأكيد البريد الإلكتروني - نادي قضاة مجلس الدولة',
+    text: `كود تأكيد البريد الإلكتروني: ${code}\n\nصالح لمدة 30 دقيقة.\n\nنادي قضاة مجلس الدولة`,
     html: `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head><meta charset="UTF-8"><title>تأكيد البريد الإلكتروني</title></head>
@@ -99,7 +99,7 @@ function verificationTemplate(code) {
   <div style="max-width:520px;margin:0 auto;padding:32px 16px;">
     <div style="background:white;border-radius:16px;padding:32px;box-shadow:0 2px 8px rgba(0,0,0,0.04);">
       <h2 style="color:#0A3D62;margin:0 0 8px;border-bottom:3px solid #C9A961;padding-bottom:12px;">تأكيد البريد الإلكتروني</h2>
-      <p style="color:#444;line-height:1.7;">مرحبًا بك في نادي قضاة بني سويف.<br>استخدم الكود التالي لتأكيد بريدك الإلكتروني:</p>
+      <p style="color:#444;line-height:1.7;">مرحبًا بك في نادي قضاة مجلس الدولة.<br>استخدم الكود التالي لتأكيد بريدك الإلكتروني:</p>
       <div style="text-align:center;margin:24px 0;">
         <div style="display:inline-block;background:#C9A961;color:white;padding:18px 40px;border-radius:12px;font-size:32px;font-weight:900;letter-spacing:8px;direction:ltr;">${code}</div>
       </div>
@@ -108,7 +108,7 @@ function verificationTemplate(code) {
         بعد التأكيد، سيتم مراجعة طلبك من إدارة النادي.
       </p>
       <hr style="border:none;border-top:1px solid #E5E7EB;margin:24px 0;">
-      <p style="color:#6B7280;font-size:12px;text-align:center;margin:0;">نادي قضاة بني سويف</p>
+      <p style="color:#6B7280;font-size:12px;text-align:center;margin:0;">نادي قضاة مجلس الدولة</p>
     </div>
   </div>
 </body>

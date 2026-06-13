@@ -57,6 +57,7 @@ model Employee {
   position   String
   department String?
   phone      String?
+  workHours  String?  @map("work_hours")
   photoUrl   String?  @map("photo_url")
   order      Int      @default(0)
   createdAt  DateTime @default(now()) @map("created_at")
@@ -66,30 +67,34 @@ model Employee {
 }
 
 model User {
-  id           String     @id @default(uuid())
-  email        String     @unique
-  nationalId   String?    @unique @map("national_id")
-  emailVerifiedAt DateTime? @map("email_verified_at")
-  passwordHash String     @map("password_hash")
-  role         Role       @default(MEMBER)
-  status       UserStatus @default(PENDING)
-  rejectionReason String? @map("rejection_reason")
-  createdAt    DateTime   @default(now()) @map("created_at")
-  updatedAt    DateTime   @updatedAt @map("updated_at")
+  id              String     @id @default(uuid())
+  email           String     @unique
+  nationalId      String?    @unique @map("national_id")
+  emailVerifiedAt DateTime?  @map("email_verified_at")
+  passwordHash    String     @map("password_hash")
+  role            Role       @default(MEMBER)
+  status          UserStatus @default(PENDING)
+  rejectionReason String?    @map("rejection_reason")
+  createdAt       DateTime   @default(now()) @map("created_at")
+  updatedAt       DateTime   @updatedAt @map("updated_at")
+  lastSeenAt      DateTime?  @map("last_seen_at")
 
-  member        Member?
-  devices       DeviceToken[]
-  notifications Notification[]
-  newsAuthored  News[]         @relation("NewsAuthor")
-  contractsUploaded Contract[] @relation("ContractUploader")
-  eventsCreated Event[]        @relation("EventCreator")
-  suggestions   Suggestion[]   @relation("SuggestionAuthor")
-  suggestionsResponded Suggestion[] @relation("SuggestionResponder")
-  adminLogs     AdminLog[]     @relation("AdminActor")
-  refreshTokens RefreshToken[]
-  passwordResets PasswordReset[]
+  member                Member?
+  devices               DeviceToken[]
+  notifications         Notification[]
+  newsAuthored          News[]                 @relation("NewsAuthor")
+  contractsUploaded     Contract[]             @relation("ContractUploader")
+  eventsCreated         Event[]                @relation("EventCreator")
+  suggestions           Suggestion[]           @relation("SuggestionAuthor")
+  suggestionsResponded  Suggestion[]           @relation("SuggestionResponder")
+  adminLogs             AdminLog[]             @relation("AdminActor")
+  refreshTokens         RefreshToken[]
+  passwordResets        PasswordReset[]
   passwordResetRequests PasswordResetRequest[]
-  emailVerifications EmailVerification[]
+  emailVerifications    EmailVerification[]
+  chatGroupsCreated     ChatGroup[]            @relation("ChatGroupCreator")
+  chatMemberships       ChatGroupMember[]
+  chatMessages          ChatMessage[]          @relation("ChatMessageAuthor")
 
   @@map("users")
 }
@@ -105,17 +110,17 @@ enum ResetRequestStatus {
 // email). The member proves identity with nationalId + registered mobile,
 // an admin approves, then the member sets a new password within a window.
 model PasswordResetRequest {
-  id           String             @id @default(uuid())
-  userId       String             @map("user_id")
-  user         User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-  status       ResetRequestStatus @default(PENDING)
-  approvedById String?            @map("approved_by_id")
-  approvedAt   DateTime?          @map("approved_at")
+  id                String             @id @default(uuid())
+  userId            String             @map("user_id")
+  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status            ResetRequestStatus @default(PENDING)
+  approvedById      String?            @map("approved_by_id")
+  approvedAt        DateTime?          @map("approved_at")
   // After approval the member has until approvalExpiresAt to set a new pass.
-  approvalExpiresAt DateTime?     @map("approval_expires_at")
-  usedAt       DateTime?          @map("used_at")
-  createdAt    DateTime           @default(now()) @map("created_at")
-  updatedAt    DateTime           @updatedAt @map("updated_at")
+  approvalExpiresAt DateTime?          @map("approval_expires_at")
+  usedAt            DateTime?          @map("used_at")
+  createdAt         DateTime           @default(now()) @map("created_at")
+  updatedAt         DateTime           @updatedAt @map("updated_at")
 
   @@index([userId, status])
   @@index([status, createdAt])
@@ -123,32 +128,32 @@ model PasswordResetRequest {
 }
 
 model Member {
-  id              String   @id @default(uuid())
-  userId          String   @unique @map("user_id")
-  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id     String @id @default(uuid())
+  userId String @unique @map("user_id")
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   // Basics
-  fullNameAr      String   @map("full_name_ar")
-  fullNameEn      String?  @map("full_name_en")
-  photoUrl        String?  @map("photo_url")
-  judicialRank    String   @map("judicial_rank")
-  currentCourt    String   @map("current_court")
+  fullNameAr   String  @map("full_name_ar")
+  fullNameEn   String? @map("full_name_en")
+  photoUrl     String? @map("photo_url")
+  judicialRank String  @map("judicial_rank")
+  currentCourt String  @map("current_court")
 
   // Contact
   mobile          String
-  secondaryMobile String?  @map("secondary_mobile")
-  homePhone       String?  @map("home_phone")
+  secondaryMobile String? @map("secondary_mobile")
+  homePhone       String? @map("home_phone")
   whatsapp        String
-  emailSecondary  String?  @map("email_secondary")
+  emailSecondary  String? @map("email_secondary")
 
   // Personal
-  birthDate       DateTime? @map("birth_date")
-  address         String?
-  correspondenceAddress String? @map("correspondence_address")
-  nationalIdEnc   String?   @map("national_id_enc") // AES-encrypted (legacy)
-  idFrontUrl      String?   @map("id_front_url")
-  idBackUrl       String?   @map("id_back_url")
-  membershipCardUrl String? @map("membership_card_url")
+  birthDate             DateTime? @map("birth_date")
+  address               String?
+  correspondenceAddress String?   @map("correspondence_address")
+  nationalIdEnc         String?   @map("national_id_enc") // AES-encrypted (legacy)
+  idFrontUrl            String?   @map("id_front_url")
+  idBackUrl             String?   @map("id_back_url")
+  membershipCardUrl     String?   @map("membership_card_url")
 
   // Professional
   appointmentDate DateTime? @map("appointment_date")
@@ -158,8 +163,8 @@ model Member {
   workPlace       String?   @map("work_place")
   accountingUnit  String?   @map("accounting_unit")
 
-  createdAt       DateTime @default(now()) @map("created_at")
-  updatedAt       DateTime @updatedAt @map("updated_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
 
   @@index([governorate])
   @@index([judicialRank])
@@ -178,8 +183,8 @@ model News {
   authorId    String?  @map("author_id")
   author      User?    @relation("NewsAuthor", fields: [authorId], references: [id], onDelete: SetNull)
 
-  createdAt   DateTime @default(now()) @map("created_at")
-  updatedAt   DateTime @updatedAt @map("updated_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
 
   @@index([publishedAt])
   @@map("news")
@@ -211,38 +216,38 @@ model DeviceToken {
 }
 
 model Event {
-  id          String   @id @default(uuid())
+  id          String    @id @default(uuid())
   title       String
   description String?
   location    String?
-  imageUrl    String?  @map("image_url")
+  imageUrl    String?   @map("image_url")
   category    String?
   startsAt    DateTime? @map("starts_at")
   endsAt      DateTime? @map("ends_at")
-  createdById String?  @map("created_by_id")
-  createdBy   User?    @relation("EventCreator", fields: [createdById], references: [id], onDelete: SetNull)
-  createdAt   DateTime @default(now()) @map("created_at")
-  updatedAt   DateTime @updatedAt @map("updated_at")
+  createdById String?   @map("created_by_id")
+  createdBy   User?     @relation("EventCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
 
   @@index([startsAt])
   @@map("events")
 }
 
 model Suggestion {
-  id              String           @id @default(uuid())
-  type            SuggestionType
-  subject         String
-  body            String
-  isAnonymous     Boolean          @default(false) @map("is_anonymous")
-  status          SuggestionStatus @default(OPEN)
-  userId          String           @map("user_id")
-  user            User             @relation("SuggestionAuthor", fields: [userId], references: [id], onDelete: Cascade)
-  adminResponse   String?          @map("admin_response")
-  respondedAt     DateTime?        @map("responded_at")
-  respondedById   String?          @map("responded_by_id")
-  respondedBy     User?            @relation("SuggestionResponder", fields: [respondedById], references: [id])
-  createdAt       DateTime         @default(now()) @map("created_at")
-  updatedAt       DateTime         @updatedAt @map("updated_at")
+  id            String           @id @default(uuid())
+  type          SuggestionType
+  subject       String
+  body          String
+  isAnonymous   Boolean          @default(false) @map("is_anonymous")
+  status        SuggestionStatus @default(OPEN)
+  userId        String           @map("user_id")
+  user          User             @relation("SuggestionAuthor", fields: [userId], references: [id], onDelete: Cascade)
+  adminResponse String?          @map("admin_response")
+  respondedAt   DateTime?        @map("responded_at")
+  respondedById String?          @map("responded_by_id")
+  respondedBy   User?            @relation("SuggestionResponder", fields: [respondedById], references: [id])
+  createdAt     DateTime         @default(now()) @map("created_at")
+  updatedAt     DateTime         @updatedAt @map("updated_at")
 
   @@index([status, createdAt])
   @@index([userId])
@@ -250,58 +255,58 @@ model Suggestion {
 }
 
 model Contract {
-  id          String   @id @default(uuid())
-  title       String
-  description String?
-  fileUrl     String   @map("file_url")
-  fileSize    Int?     @map("file_size")
-  category    String?
-  uploadedById String? @map("uploaded_by_id")
-  uploadedBy   User?   @relation("ContractUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
-  createdAt   DateTime @default(now()) @map("created_at")
-  updatedAt   DateTime @updatedAt @map("updated_at")
+  id           String   @id @default(uuid())
+  title        String
+  description  String?
+  fileUrl      String   @map("file_url")
+  fileSize     Int?     @map("file_size")
+  category     String?
+  uploadedById String?  @map("uploaded_by_id")
+  uploadedBy   User?    @relation("ContractUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
 
   @@index([createdAt])
   @@map("contracts")
 }
 
 model EmailVerification {
-  id         String   @id @default(uuid())
-  userId     String   @map("user_id")
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  tokenHash  String   @unique @map("token_hash")
-  expiresAt  DateTime @map("expires_at")
-  usedAt     DateTime? @map("used_at")
-  createdAt  DateTime @default(now()) @map("created_at")
+  id        String    @id @default(uuid())
+  userId    String    @map("user_id")
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  createdAt DateTime  @default(now()) @map("created_at")
 
   @@index([userId])
   @@map("email_verifications")
 }
 
 model PasswordReset {
-  id         String   @id @default(uuid())
-  userId     String   @map("user_id")
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  tokenHash  String   @unique @map("token_hash")
-  expiresAt  DateTime @map("expires_at")
-  usedAt     DateTime? @map("used_at")
-  createdAt  DateTime @default(now()) @map("created_at")
+  id        String    @id @default(uuid())
+  userId    String    @map("user_id")
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  createdAt DateTime  @default(now()) @map("created_at")
 
   @@index([userId])
   @@map("password_resets")
 }
 
 model RefreshToken {
-  id          String    @id @default(uuid())
-  userId      String    @map("user_id")
-  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  tokenHash   String    @unique @map("token_hash")
-  expiresAt   DateTime  @map("expires_at")
-  revokedAt   DateTime? @map("revoked_at")
-  replacedById String?  @map("replaced_by_id")
-  userAgent   String?   @map("user_agent")
-  ipAddress   String?   @map("ip_address")
-  createdAt   DateTime  @default(now()) @map("created_at")
+  id           String    @id @default(uuid())
+  userId       String    @map("user_id")
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash    String    @unique @map("token_hash")
+  expiresAt    DateTime  @map("expires_at")
+  revokedAt    DateTime? @map("revoked_at")
+  replacedById String?   @map("replaced_by_id")
+  userAgent    String?   @map("user_agent")
+  ipAddress    String?   @map("ip_address")
+  createdAt    DateTime  @default(now()) @map("created_at")
 
   @@index([userId, revokedAt])
   @@index([expiresAt])
@@ -319,4 +324,54 @@ model AdminLog {
 
   @@index([adminId, createdAt])
   @@map("admin_logs")
+}
+
+model ChatGroup {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  photoUrl    String?  @map("photo_url")
+  createdById String?  @map("created_by_id")
+  createdBy   User?    @relation("ChatGroupCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  members  ChatGroupMember[]
+  messages ChatMessage[]
+
+  @@index([createdById])
+  @@map("chat_groups")
+}
+
+model ChatGroupMember {
+  id         String    @id @default(uuid())
+  groupId    String    @map("group_id")
+  group      ChatGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  userId     String    @map("user_id")
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  isAdmin    Boolean   @default(false) @map("is_admin")
+  lastReadAt DateTime? @map("last_read_at")
+  joinedAt   DateTime  @default(now()) @map("joined_at")
+
+  @@unique([groupId, userId])
+  @@index([groupId])
+  @@index([userId])
+  @@map("chat_group_members")
+}
+
+model ChatMessage {
+  id        String    @id @default(uuid())
+  groupId   String    @map("group_id")
+  group     ChatGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  authorId  String    @map("author_id")
+  author    User      @relation("ChatMessageAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  body           String
+  attachmentUrl  String?  @map("attachment_url")
+  attachmentType String?  @map("attachment_type")
+  attachmentName String?  @map("attachment_name")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@index([groupId, createdAt])
+  @@index([authorId])
+  @@map("chat_messages")
 }

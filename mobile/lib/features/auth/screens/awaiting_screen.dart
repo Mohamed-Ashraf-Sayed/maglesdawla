@@ -122,7 +122,7 @@ class _AwaitingApprovalScreenState extends ConsumerState<AwaitingApprovalScreen>
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'إدارة النادي بتراجع طلبك دلوقتي\nهتوصلك رسالة بمجرد الموافقة',
+                    'إدارة النادي تراجع طلبك الآن\nستصلك رسالة بمجرد الموافقة',
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.82),
                       height: 1.6,
@@ -276,7 +276,7 @@ class _AwaitingApprovalScreenState extends ConsumerState<AwaitingApprovalScreen>
                                 ),
                                 SizedBox(height: 2),
                                 Text(
-                                  'بعتنالك كود تأكيد، اضغط هنا لإدخاله',
+                                  'أرسلنا إليك كود تأكيد، اضغط هنا لإدخاله',
                                   style: TextStyle(
                                     fontSize: 11,
                                     color: AppColors.textSecondary,
@@ -308,7 +308,7 @@ class _AwaitingApprovalScreenState extends ConsumerState<AwaitingApprovalScreen>
                       const _StatusStep(
                         icon: Icons.check,
                         label: 'تم استلام الطلب',
-                        subtitle: 'بياناتك متسجلة',
+                        subtitle: 'بياناتك مسجلة',
                         isDone: true,
                         isLast: false,
                       ),
@@ -324,7 +324,7 @@ class _AwaitingApprovalScreenState extends ConsumerState<AwaitingApprovalScreen>
                       const _StatusStep(
                         icon: Icons.notifications_active_outlined,
                         label: 'إخطار بالنتيجة',
-                        subtitle: 'هتوصلك رسالة',
+                        subtitle: 'ستصلك رسالة',
                         isDone: false,
                         isLast: true,
                       ),
@@ -489,7 +489,7 @@ class _AwaitingApprovalScreenState extends ConsumerState<AwaitingApprovalScreen>
                         SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            'لو في استفسار، تواصل مع إدارة النادي لمراجعة طلبك',
+                            'إن كان لديك استفسار، تواصل مع إدارة النادي لمراجعة طلبك',
                             style: TextStyle(
                               fontSize: 12.5,
                               color: AppColors.textSecondary,
@@ -546,7 +546,7 @@ class _StatusStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final activeColor =
-        isDone ? AppColors.success : (isCurrent ? AppColors.accent : AppColors.textSecondary);
+        isDone ? AppColors.success : (isCurrent ? AppColors.primary : AppColors.textSecondary);
 
     Widget circle = Container(
       width: 36,

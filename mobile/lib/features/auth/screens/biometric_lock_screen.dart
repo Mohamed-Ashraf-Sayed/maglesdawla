@@ -98,7 +98,7 @@ class _BiometricLockScreenState extends ConsumerState<BiometricLockScreen> {
               ),
               const SizedBox(height: 6),
               const Text(
-                'التطبيق مقفول، استخدم بصمتك للدخول',
+                'التطبيق مُقفَل، استخدم بصمتك للدخول',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 13,

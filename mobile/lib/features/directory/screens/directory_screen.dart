@@ -48,6 +48,25 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
     });
   }
 
+  /// Wraps empty/error messages in a scrollable RefreshIndicator so the user
+  /// can pull-to-refresh even when there is no list to scroll.
+  Widget _refreshableMessage(Widget child) {
+    return RefreshIndicator(
+      color: AppColors.primary,
+      onRefresh: () => ref.read(directoryControllerProvider.notifier).refresh(),
+      child: LayoutBuilder(
+        builder: (context, constraints) => ListView(
+          physics: const AlwaysScrollableScrollPhysics(
+            parent: BouncingScrollPhysics(),
+          ),
+          children: [
+            SizedBox(height: constraints.maxHeight, child: child),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(directoryControllerProvider);
@@ -71,7 +90,7 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
                       width: 8,
                       height: 8,
                       decoration: const BoxDecoration(
-                        color: AppColors.accent,
+                        color: AppColors.primary,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -114,17 +133,23 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
           if (state.loading && state.items.isEmpty)
             const Expanded(child: Center(child: CircularProgressIndicator()))
           else if (state.error != null && state.items.isEmpty)
-            Expanded(child: Center(child: Text(state.error!)))
+            Expanded(
+              child: _refreshableMessage(
+                Center(child: Text(state.error!)),
+              ),
+            )
           else if (state.items.isEmpty)
-            const Expanded(
-              child: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.people_outline, size: 64, color: AppColors.textSecondary),
-                    SizedBox(height: 12),
-                    Text('مفيش نتائج', style: TextStyle(color: AppColors.textSecondary)),
-                  ],
+            Expanded(
+              child: _refreshableMessage(
+                const Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.people_outline, size: 64, color: AppColors.textSecondary),
+                      SizedBox(height: 12),
+                      Text('لا توجد نتائج', style: TextStyle(color: AppColors.textSecondary)),
+                    ],
+                  ),
                 ),
               ),
             )
@@ -134,6 +159,11 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
                 onRefresh: () => ref.read(directoryControllerProvider.notifier).refresh(),
                 child: ListView.separated(
                   controller: _scrollCtrl,
+                  // Always scrollable so pull-to-refresh works even when the
+                  // list is shorter than the screen.
+                  physics: const AlwaysScrollableScrollPhysics(
+                    parent: BouncingScrollPhysics(),
+                  ),
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   itemCount: state.items.length + (state.hasMore ? 1 : 0),
                   separatorBuilder: (_, __) => const SizedBox(height: 8),

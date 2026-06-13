@@ -155,7 +155,7 @@ class _SuggestionCreateScreenState
                 onChanged: (v) => setState(() => _isAnonymous = v),
                 title: const Text('إخفاء اسمي'),
                 subtitle: const Text(
-                  'الإدارة فقط هتقدر تشوف اسمك',
+                  'الإدارة فقط يمكنها رؤية اسمك',
                   style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
                 ),
               ),

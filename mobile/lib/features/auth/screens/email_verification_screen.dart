@@ -61,7 +61,7 @@ class _EmailVerificationScreenState
     try {
       await ref.read(authRepositoryProvider).requestEmailVerification();
       if (!mounted) return;
-      setState(() => _info = 'تم إرسال كود جديد لبريدك');
+      setState(() => _info = 'تم إرسال كود جديد إلى بريدك');
     } catch (_) {
       setState(() => _error = 'تعذر إرسال الكود الآن');
     } finally {
@@ -100,7 +100,7 @@ class _EmailVerificationScreenState
               ),
               const SizedBox(height: 8),
               Text(
-                'بعتنا كود مكون من 6 أرقام إلى\n${user?.email ?? ''}',
+                'أرسلنا كودًا مكونًا من 6 أرقام إلى\n${user?.email ?? ''}',
                 style: const TextStyle(
                   color: AppColors.textSecondary,
                   height: 1.6,

@@ -34,7 +34,7 @@ class SuspendedMembersScreen extends ConsumerWidget {
       ref.invalidate(suspendedProvider);
       if (context.mounted) AppSnackbar.success(context, 'تم تفعيل العضو');
     } catch (_) {
-      if (context.mounted) AppSnackbar.error(context, 'فشل العملية');
+      if (context.mounted) AppSnackbar.error(context, 'فشلت العملية');
     }
   }
 
@@ -107,7 +107,7 @@ class SuspendedMembersScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 6),
                 const Text(
-                  'كل الأعضاء مفعّلين حاليًا',
+                  'جميع الأعضاء مفعّلون حاليًا',
                   style: TextStyle(color: AppColors.textSecondary),
                 ),
               ],

@@ -53,4 +53,14 @@ class ApiConstants {
   // Export
   static String memberPdf(String id) => '/export/members/$id/pdf';
   static const String directoryPdf = '/export/members/pdf';
+
+  // Chat
+  static const String chatGroups = '/chats/groups';
+  static const String chatUpload = '/chats/upload';
+  static String chatGroup(String id) => '/chats/groups/$id';
+  static String chatMessages(String id) => '/chats/groups/$id/messages';
+  static String chatGroupMembers(String id) => '/chats/groups/$id/members';
+  static String chatGroupMember(String gid, String uid) =>
+      '/chats/groups/$gid/members/$uid';
+  static String chatRead(String id) => '/chats/groups/$id/read';
 }

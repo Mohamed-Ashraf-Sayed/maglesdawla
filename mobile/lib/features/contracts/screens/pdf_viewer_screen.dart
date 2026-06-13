@@ -95,7 +95,7 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
         try { downloaded.deleteSync(); } catch (_) {}
         if (mounted) {
           setState(() => _error =
-              'الملف غير صالح أو محتاج تسجيل دخول جديد (${res.statusCode})');
+              'الملف غير صالح أو يتطلب تسجيل دخول جديد (${res.statusCode})');
         }
         return;
       }

@@ -12,7 +12,7 @@ async function list(req, res) {
 }
 
 async function create(req, res) {
-  const { name, position, department, phone, photoUrl, order } = req.body;
+  const { name, position, department, phone, workHours, photoUrl, order } = req.body;
   if (!name || !position) {
     return res.status(400).json({ error: 'name_and_position_required' });
   }
@@ -22,6 +22,7 @@ async function create(req, res) {
       position,
       department: department || null,
       phone: phone || null,
+      workHours: workHours || null,
       photoUrl: photoUrl || null,
       order: typeof order === 'number' ? order : 0,
     },
@@ -34,12 +35,13 @@ async function create(req, res) {
 }
 
 async function update(req, res) {
-  const { name, position, department, phone, photoUrl, order } = req.body;
+  const { name, position, department, phone, workHours, photoUrl, order } = req.body;
   const data = {};
   if (name !== undefined) data.name = name;
   if (position !== undefined) data.position = position;
   if (department !== undefined) data.department = department || null;
   if (phone !== undefined) data.phone = phone || null;
+  if (workHours !== undefined) data.workHours = workHours || null;
   if (photoUrl !== undefined) data.photoUrl = photoUrl;
   if (typeof order === 'number') data.order = order;
   const item = await prisma.employee.update({

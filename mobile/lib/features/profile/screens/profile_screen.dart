@@ -79,7 +79,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final m = state.member;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('بروفايلي'),
+        title: const Text('ملفي الشخصي'),
         actions: [
           IconButton(
             icon: const Icon(Icons.edit_outlined),
@@ -133,20 +133,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       Icons.admin_panel_settings_outlined,
                       'لوحة الإدارة',
                       () => context.push('/admin'),
-                      color: AppColors.accent,
+                      color: AppColors.primary,
                     ),
-                  if (state.user?.isEditor != true) ...[
+                  if (state.user?.isEditor != true)
                     _menuTile(
                       Icons.account_tree_outlined,
                       'مجلس الإدارة',
                       () => context.push('/board'),
                     ),
-                    _menuTile(
-                      Icons.feedback_outlined,
-                      'الاقتراحات والشكاوى',
-                      () => context.push('/suggestions'),
-                    ),
-                  ],
                   _biometricTile(),
                   _menuTile(
                     Icons.policy_outlined,

@@ -56,6 +56,11 @@ class EventDetailScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('التفاصيل'),
+        // Flat header: the teal hero panel continues right below the AppBar,
+        // so the global curved shape would cut the two apart.
+        shape: const RoundedRectangleBorder(),
+        elevation: 0,
+        scrolledUnderElevation: 0,
         actions: [
           if (isAdmin && async.value != null)
             PopupMenuButton<String>(
@@ -328,7 +333,7 @@ class _Hero extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w900,
-                          color: Colors.white,
+                          color: AppColors.primary,
                         ),
                       ),
                     ),

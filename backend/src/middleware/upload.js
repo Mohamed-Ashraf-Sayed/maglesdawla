@@ -62,6 +62,24 @@ const uploadPdf = multer({
   limits: { fileSize: env.upload.maxPdfSizeMb * 1024 * 1024 },
 });
 
+// Chat attachments accept an image OR a PDF. Permissive declared-type filter;
+// the real validation is the magic-byte check (verifyChatFile) below.
+const chatFilter = (req, file, cb) => {
+  const mime = (file.mimetype || '').toLowerCase();
+  const ok =
+    mime.startsWith('image/') ||
+    mime === 'application/pdf' ||
+    mime === 'application/octet-stream' ||
+    mime === '';
+  cb(ok ? null : new Error('invalid_file_type'), ok);
+};
+
+const uploadChat = multer({
+  storage,
+  fileFilter: chatFilter,
+  limits: { fileSize: env.upload.maxPdfSizeMb * 1024 * 1024 },
+});
+
 // Real image content types we accept after inspecting the actual bytes.
 // HEIC/HEIF included because modern Android (9+) and iOS render them natively.
 const ALLOWED_IMAGE_CONTENT = [
@@ -152,8 +170,34 @@ async function verifyPdfMagicBytes(req, res, next) {
   }
 }
 
+// Chat attachment: detect image vs PDF from the actual bytes, reject anything
+// else, and expose the kind on req.fileKind for the controller.
+async function verifyChatFile(req, res, next) {
+  if (!req.file) return next();
+  try {
+    const FileType = require('file-type');
+    const type = await FileType.fromFile(req.file.path);
+    if (type && ALLOWED_IMAGE_CONTENT.includes(type.mime)) {
+      fixExtension(req.file, type.mime);
+      req.fileKind = 'image';
+      return next();
+    }
+    if (type && type.mime === 'application/pdf') {
+      req.fileKind = 'pdf';
+      return next();
+    }
+    fs.unlink(req.file.path, () => {});
+    return res.status(400).json({ error: 'invalid_file_content' });
+  } catch (e) {
+    if (req.file) fs.unlink(req.file.path, () => {});
+    return res.status(400).json({ error: 'invalid_file_content' });
+  }
+}
+
 module.exports = upload;
 module.exports.uploadPdf = uploadPdf;
+module.exports.uploadChat = uploadChat;
 module.exports.verifyImageMagicBytes = verifyImageMagicBytes;
 module.exports.verifyImagesMagicBytes = verifyImagesMagicBytes;
 module.exports.verifyPdfMagicBytes = verifyPdfMagicBytes;
+module.exports.verifyChatFile = verifyChatFile;
